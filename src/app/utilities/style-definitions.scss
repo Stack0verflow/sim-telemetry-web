@@ -71,8 +71,13 @@ $text-accent-color: $main-color;
 $text-on-accent-color: $white;
 
 /* Element sizes */
-$main-component-padding: 30px;
+$main-component-padding: 20px;
 $button-base-height: 42px;
+
+$menu-top-height: 60px;
+$menu-top-offset: 20px;
+$menu-top-column-gap: 15px;
+$menu-top-padding: 20px;
 
 /* Font sizes */
 $font-sizes: (
