@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+
+html {
+    @include mat.theme(
+        (
+            color: (
+                primary: mat.$cyan-palette,
+                tertiary: mat.$orange-palette,
+            ),
+            typography: Roboto,
+            density: 0,
+        )
+    );
+}
+
+body {
+    color-scheme: light dark;
+
+    // Set a default background, font and text colors for the application using
+    // Angular Material's system-level CSS variables. Learn more about these
+    // variables at https://material.angular.dev/guide/system-variables
+    background-color: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-body-medium);
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box !important;
+    scroll-behavior: smooth;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings: 'slnt' 0;
+    letter-spacing: 1px;
+}

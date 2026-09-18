@@ -1,0 +1,10 @@
+@use 'utilities/style-definitions.scss';
+
+#app-main {
+    overflow: auto;
+    scrollbar-width: none;
+    min-width: calc(100vw - style-definitions.$main-component-padding);
+    width: 100%;
+    padding: style-definitions.$main-component-padding;
+    transition: all 0.3s ease-in-out;
+}
