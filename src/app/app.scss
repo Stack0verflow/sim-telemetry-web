@@ -1,10 +1,27 @@
 @use 'utilities/style-definitions.scss';
 
 #app-main {
+    flex: 1 1 auto;
     overflow: auto;
     scrollbar-width: none;
-    min-width: calc(100vw - style-definitions.$main-component-padding);
+    min-width: 0;
     width: 100%;
+    min-height: 0;
     padding: style-definitions.$main-component-padding;
+    padding-top: calc(
+        style-definitions.$main-component-padding +
+            style-definitions.$menu-top-height +
+            style-definitions.$menu-top-offset
+    );
     transition: all 0.3s ease-in-out;
+}
+
+/* media queries */
+@media (max-width: 640px) {
+    #app-main {
+        padding-top: calc(
+            style-definitions.$main-component-padding +
+                style-definitions.$menu-top-height + 10px
+        );
+    }
 }

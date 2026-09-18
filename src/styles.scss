@@ -1,6 +1,8 @@
 @use 'app/utilities/style-definitions.scss';
 @use '@angular/material' as mat;
 
+$directions: top, right, bottom, left;
+
 html {
     @include mat.theme(
         (
@@ -72,7 +74,8 @@ body {
     );
 }
 
-html, body {
+html,
+body {
     height: 100%;
     width: 100%;
     margin: 0;
@@ -88,13 +91,60 @@ html, body {
     letter-spacing: 1px;
 }
 
-app-root {
-    height: 100%;
-    display: flex;
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
-img, nav {
+app-root {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+app-menu {
+    display: block;
+    position: fixed;
+    top: style-definitions.$menu-top-offset;
+    left: 50%;
+    z-index: 1000;
+    width: fit-content;
+    max-width: calc(100% - (style-definitions.$menu-top-offset * 2));
+    overflow: hidden;
+    border: 1px solid
+        color-mix(
+            in srgb,
+            #{style-definitions.$text-main-color} 12%,
+            transparent
+        );
+    border-radius: style-definitions.$standard-border-radius;
+    background-color: color-mix(
+        in srgb,
+        #{style-definitions.$theme-level-2} 88%,
+        transparent
+    ) !important;
+    box-shadow: 0 12px 32px
+        color-mix(
+            in srgb,
+            #{style-definitions.$theme-level-1} 35%,
+            transparent
+        );
+    backdrop-filter: blur(18px);
+    transform: translateX(-50%);
+}
+
+@media (max-width: 640px) {
+    app-menu {
+        top: 10px;
+        max-width: calc(100% - 20px);
+    }
+}
+
+img,
+nav {
     user-select: none;
 }
 
@@ -138,19 +188,19 @@ img, nav {
 
 /* Background styles */
 .bg-1 {
-    background-color: style-definitions.$dark-gray-1 !important;
+    background-color: style-definitions.$theme-level-1 !important;
 }
 
 .bg-2 {
-    background-color: style-definitions.$dark-gray-2 !important;
+    background-color: style-definitions.$theme-level-2 !important;
 }
 
 .bg-3 {
-    background-color: style-definitions.$dark-gray-3 !important;
+    background-color: style-definitions.$theme-level-3 !important;
 }
 
 .bg-4 {
-    background-color: style-definitions.$dark-gray-4 !important;
+    background-color: style-definitions.$theme-level-4 !important;
 }
 
 /* Margins */
