@@ -1,6 +1,8 @@
 @use 'app/utilities/style-definitions.scss';
 @use '@angular/material' as mat;
 
+$directions: top, right, bottom, left;
+
 html {
     @include mat.theme(
         (
@@ -138,19 +140,19 @@ img, nav {
 
 /* Background styles */
 .bg-1 {
-    background-color: style-definitions.$dark-gray-1 !important;
+    background-color: style-definitions.$theme-level-1 !important;
 }
 
 .bg-2 {
-    background-color: style-definitions.$dark-gray-2 !important;
+    background-color: style-definitions.$theme-level-2 !important;
 }
 
 .bg-3 {
-    background-color: style-definitions.$dark-gray-3 !important;
+    background-color: style-definitions.$theme-level-3 !important;
 }
 
 .bg-4 {
-    background-color: style-definitions.$dark-gray-4 !important;
+    background-color: style-definitions.$theme-level-4 !important;
 }
 
 /* Margins */
