@@ -1,4 +1,4 @@
-@use 'app/utilities/style-definitions.scss';
+@use 'utilities/style-definitions.scss';
 @use '@angular/material' as mat;
 
 $directions: top, right, bottom, left;
@@ -204,7 +204,7 @@ nav {
 }
 
 /* Margins */
-@for $i from 0 through 6 {
+@for $i from 0 through 10 {
     @each $dir in $directions {
         .margin-#{$dir}-#{$i * 5} {
         margin-#{$dir}: $i * 5px !important;
@@ -218,7 +218,7 @@ nav {
 }
 
 /* Paddings */
-@for $i from 0 through 6 {
+@for $i from 0 through 10 {
     @each $dir in $directions {
         .padding-#{$dir}-#{$i * 5} {
         padding-#{$dir}: $i * 5px !important;
