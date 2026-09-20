@@ -81,6 +81,15 @@ p {
     }
 }
 
+.button-tertiary {
+    background-color: style-definitions.$theme-level-6;
+    border-color: style-definitions.$theme-level-6;
+
+    &:hover {
+        background-color: style-definitions.$theme-level-7;
+    }
+}
+
 .eyebrow,
 .feature-number {
     margin-bottom: 18px;
