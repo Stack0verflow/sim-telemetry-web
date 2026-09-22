@@ -10,4 +10,8 @@ import { Menu } from './shared/menu/menu/menu';
 })
 export class App {
     protected readonly title = signal('sim-telemetry-web');
+
+    protected scrollToTop(container: HTMLElement): void {
+        container.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
 }
