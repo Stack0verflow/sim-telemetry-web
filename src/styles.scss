@@ -280,6 +280,22 @@ nav {
     color: style-definitions.$text-on-accent-color;
 }
 
+.text-link {
+    display: inline-flex;
+    text-decoration-color: style-definitions.$main-color;
+    text-underline-offset: 5px;
+
+    &:hover {
+        color: style-definitions.$text-accent-color;
+    }
+
+    &:focus-visible {
+        outline: 3px solid style-definitions.$main-color;
+        outline-offset: 4px;
+        border-radius: 3px;
+    }
+}
+
 /* Font sizes */
 .font-xxl {
     font-size: var(--font-xxl);
