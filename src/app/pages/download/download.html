@@ -1,1 +1,340 @@
-<p>download works!</p>
+<article class="download-page text-main">
+    <header class="download-hero">
+        <div class="hero-copy">
+            <p class="eyebrow font-main text-accent text-bold">Download the desktop application</p>
+            <h1 class="font-xxl">Download Sim Telemetry</h1>
+            <p class="hero-description font-main text-secondary">
+                Record, analyze and improve your sim-racing performance.
+            </p>
+
+            <div class="release-meta flex-row align-center font-main" aria-label="Release details">
+                <span>Version 0.6.2</span>
+                <span class="status-badge text-accent text-bold">Alpha</span>
+                <span class="text-secondary">Released 18 September 2026</span>
+            </div>
+
+            <div class="flex-row align-center margin-top-20">
+                <mat-icon class="warning-icon margin-right-5" fontSet="material-icons-outlined">warning_amber</mat-icon>
+                <p class="font-label text-bold text-no-margin">This version is still in alpha and may contain bugs or issues.</p>
+            </div>
+
+            <div class="download-action">
+                @if (recommendedInstaller.downloadUrl; as downloadUrl) {
+                    <a
+                        class="button button-primary text-bold text-on-accent"
+                        [href]="downloadUrl"
+                        download
+                    >
+                        Download for Windows
+                    </a>
+                } @else {
+                    <button
+                        class="button button-primary text-bold text-on-accent"
+                        type="button"
+                        disabled
+                    >
+                        Download for Windows
+                    </button>
+                }
+                <p class="font-label text-secondary">
+                    <code>{{ recommendedInstaller.fileName }}</code> |
+                    Windows 64-bit |
+                    {{ recommendedInstaller.size }}
+                </p>
+                @if (!recommendedInstaller.downloadUrl) {
+                    <p class="pending-note font-label text-accent text-bold">
+                        Download URL is not yet published
+                    </p>
+                }
+            </div>
+        </div>
+
+        <aside class="installer-summary bg-2" aria-label="Installer summary">
+            <h2 class="font-h3">Choose an installer</h2>
+            <ul class="font-small text-secondary">
+                <li>
+                    <strong class="text-main">.exe installer - Recommended</strong> for most users
+                </li>
+                <li>
+                    <strong class="text-main">.msi installer</strong> for managed or administrative
+                    deployment
+                </li>
+                <li>Other platforms are currently not supported</li>
+            </ul>
+        </aside>
+    </header>
+
+    <section class="content-section" aria-labelledby="platforms-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">Available downloads</p>
+            <h2 id="platforms-title" class="font-xl">Platform and installer choices</h2>
+        </header>
+
+        <div class="data-table-wrapper bg-2" tabindex="0" aria-label="Scrollable installer table">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Platform</th>
+                        <th scope="col">Architecture</th>
+                        <th scope="col">Installer</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="font-small">
+                    <tr>
+                        <th scope="row">Windows</th>
+                        <td>x64</td>
+                        <td><code>.exe</code></td>
+                        <td><span class="status-badge recommended text-bold">Recommended</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Windows</th>
+                        <td>x64</td>
+                        <td><code>.msi</code></td>
+                        <td><span class="status-badge available text-bold">Available</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Linux</th>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                            <span class="status-badge unavailable text-bold"
+                                >Currently not supported</span
+                            >
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">macOS</th>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                            <span class="status-badge unavailable text-bold"
+                                >Currently not supported</span
+                            >
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="requirements-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">Before installing</p>
+            <h2 id="requirements-title" class="font-xl">System requirements</h2>
+        </header>
+
+        <div class="grid-2-cols">
+            <article class="content-card bg-2">
+                <h3 class="font-h2">Minimum requirements</h3>
+                <ul class="font-small text-secondary">
+                    <li>A supported 64-bit version of Windows</li>
+                    <li>A supported racing simulator</li>
+                    <li>Enough free storage for the application and recorded sessions (at least 200-300 MB)</li>
+                </ul>
+            </article>
+
+            <article class="content-card bg-2">
+                <h3 class="font-h2">Recommended requirements</h3>
+                <ul class="font-small text-secondary">
+                    <li>SSD storage</li>
+                    <li>Modern multi-core processor</li>
+                    <li>Additional free disk space for long-term telemetry history (at least 600-800 MB)</li>
+                    <li>
+                        Internet connection only for account, synchronization, updates, or community features
+                    </li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="installation-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">Setup</p>
+            <h2 id="installation-title" class="font-xl">Installation</h2>
+        </header>
+
+        <div class="instruction-layout">
+            <div class="content-card bg-2">
+                <ol class="numbered-list font-main">
+                    <li>Download the selected installer.</li>
+                    <li>Open the downloaded file.</li>
+                    <li>Follow the installer's prompts.</li>
+                    <li>Launch Sim Telemetry from the Start menu or via desktop shortcut.</li>
+                </ol>
+            </div>
+
+            <div class="callout-stack">
+                <blockquote class="warning-callout bg-2 font-small">
+                    Windows may display a SmartScreen warning because the current installer is not
+                    code-signed.
+                </blockquote>
+                <blockquote class="info-callout bg-2 font-small text-secondary">
+                    The MSI package is intended primarily for managed installation or users who prefer
+                    Windows Installer packages.
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="getting-started-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">First launch</p>
+            <h2 id="getting-started-title" class="font-xl">Getting started</h2>
+        </header>
+
+        <div class="content-card bg-2">
+            <ol class="numbered-list font-main">
+                <li>Launch Sim Telemetry.</li>
+                <li>Automatic installed game and setup detection is allowed by default.</li>
+                <li>If a game is not found, add its installation folder under Settings.</li>
+                <li>Choose your unit system and preferred telemetry sampling rate.</li>
+                <li>Start the supported simulator.</li>
+                <li>Open Live Session and begin recording.</li>
+            </ol>
+            <div class="supporting-notes grid-2-cols">
+                <p class="font-small text-secondary">
+                    Signing in is only necessary for synchronization and community features.
+                </p>
+                <p class="font-small text-secondary">
+                    Useful coaching feedback requires recorded session history, so it may take a few
+                    sessions to provide insights.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section update-section bg-2" aria-labelledby="updating-title">
+        <div>
+            <p class="eyebrow font-small text-accent text-bold">Manual updates</p>
+            <h2 id="updating-title" class="font-xl">Updating</h2>
+        </div>
+        <p class="font-main text-secondary">
+            To update Sim Telemetry, download the latest installer and install it over your existing
+            version, or remove the old version first and then install the new one. For now, no automatic
+            update mechanism is provided.
+        </p>
+    </section>
+
+    <section class="content-section" aria-labelledby="uninstalling-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">Removal and retention</p>
+            <h2 id="uninstalling-title" class="font-xl">Uninstalling</h2>
+        </header>
+
+        <div class="grid-2-cols">
+            <article class="content-card bg-2">
+                <h3 class="font-h2">Remove the application</h3>
+                <ol class="numbered-list font-small text-secondary">
+                    <li>Open Windows Settings.</li>
+                    <li>Go to Apps → Installed apps.</li>
+                    <li>Find Sim Telemetry.</li>
+                    <li>Select Uninstall.</li>
+                    <li>Select the <strong class="text-main">remove local data</strong> option if you
+                        want to remove all local resources.
+                    </li>
+                </ol>
+            </article>
+
+            <article class="content-card bg-2">
+                <h3 class="font-h2">Your local data</h3>
+                <ul class="font-small text-secondary">
+                    <li>
+                        Recorded sessions, the local database and analysis models are retained by default.
+                    </li>
+                    <li>
+                        Selecting the <strong class="text-main">remove data</strong> option deletes all
+                        of those local resources.
+                    </li>
+                    <li>
+                        To erase remaining local data manually, delete all folders under
+                        <code class="path-code text-bold">%AppData%\Roaming\com.lengyel.sim-telemetry</code>.
+                    </li>
+                    <li>Uninstalling does not affect synchronized cloud data.</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="verification-title">
+        <header class="section-heading">
+            <p class="eyebrow font-small text-accent text-bold">Release integrity</p>
+            <h2 id="verification-title" class="font-xl">Download verification</h2>
+            <p class="font-main text-secondary">
+                You can compare these details with your downloaded installer before opening it.
+            </p>
+        </header>
+
+        <div class="grid-2-cols">
+            @for (installer of installers; track installer.id) {
+                <article class="artifact-card bg-2">
+                    <header class="artifact-header flex-row align-center space-between">
+                        <div>
+                            <p class="font-label text-accent text-bold">Windows x64</p>
+                            <h3 class="font-h2">{{ installer.format }} installer</h3>
+                        </div>
+                        @if (installer.recommended) {
+                            <span class="status-badge recommended text-bold">Recommended</span>
+                        }
+                    </header>
+
+                    <dl class="artifact-details font-small">
+                        <div>
+                            <dt class="text-secondary">Filename</dt>
+                            <dd>
+                                <code>{{ installer.fileName ?? 'Pending publication' }}</code>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-secondary">Version</dt>
+                            <dd>0.6.2</dd>
+                        </div>
+                        <div>
+                            <dt class="text-secondary">Architecture</dt>
+                            <dd>x64</dd>
+                        </div>
+                        <div>
+                            <dt class="text-secondary">File size</dt>
+                            <dd>{{ installer.size ?? 'Pending publication' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-secondary">Publisher</dt>
+                            <dd>{{ installer.publisher }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="checksum-block">
+                        <p class="font-label text-secondary text-bold">SHA-256</p>
+                        <code>{{ installer.sha256 ?? 'Pending publication' }}</code>
+                        <button
+                            class="copy-button text-bold"
+                            type="button"
+                            [disabled]="!installer.sha256"
+                            (click)="copyChecksum(installer)"
+                        >
+                            {{ copiedInstallerId() === installer.id ? 'Copied to clipboard' : 'Copy checksum' }}
+                        </button>
+                    </div>
+
+                    @if (installer.downloadUrl; as downloadUrl) {
+                        <a
+                            class="button button-secondary text-main text-bold"
+                            [href]="downloadUrl"
+                            download
+                        >
+                            Download {{ installer.format }}
+                        </a>
+                    } @else {
+                        <button
+                            class="button button-secondary text-main text-bold"
+                            type="button"
+                            disabled
+                        >
+                            Download {{ installer.format }} - Unavailable
+                        </button>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+</article>
