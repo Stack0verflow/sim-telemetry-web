@@ -243,8 +243,8 @@ table {
 }
 
 .available {
-    color: #55d981;
-    background: color-mix(in srgb, #22c55e 15%, transparent);
+    color: style-definitions.$light-green;
+    background: color-mix(in srgb, #{style-definitions.$green} 15%, transparent);
 }
 
 .privacy-section {
