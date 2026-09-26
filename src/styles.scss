@@ -377,3 +377,97 @@ nav {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* Authentication pages */
+.auth-page {
+    display: grid;
+    width: min(100%, 1440px);
+    min-height: calc(
+        100dvh -
+            (
+                (style-definitions.$main-component-padding * 2) +
+                    style-definitions.$menu-top-height + style-definitions.$menu-top-offset
+            )
+    );
+    margin: 0 auto;
+    padding: clamp(20px, 5vw, 60px) 0;
+    place-items: center;
+
+    .auth-card {
+        width: min(100%, 600px);
+        padding: clamp(20px, 5vw, 40px);
+        border: 1px solid style-definitions.$theme-level-4;
+        border-radius: style-definitions.$standard-border-radius;
+        box-shadow: 0 20px 50px color-mix(in srgb, #{style-definitions.$theme-level-1} 35%, transparent);
+
+        --mat-form-field-outlined-caret-color: #{style-definitions.$main-color};
+        --mat-form-field-outlined-focus-label-text-color: #{style-definitions.$main-color};
+        --mat-form-field-outlined-focus-outline-color: #{style-definitions.$main-color};
+
+        .auth-card-header {
+            margin-bottom: 30px;
+
+            h1 {
+                margin: 0 0 14px;
+                line-height: 1.1;
+            }
+
+            p:last-child {
+                margin-bottom: 0;
+                line-height: 1.5;
+            }
+
+            .auth-eyebrow {
+                margin: 0 0 10px;
+            }
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+            mat-form-field {
+                width: 100%;
+            }
+
+            .auth-submit.mat-mdc-button-base {
+                min-height: 50px;
+                margin-top: 6px;
+                border-radius: style-definitions.$standard-border-radius;
+
+                --mat-button-filled-container-color: #{style-definitions.$main-color};
+                --mat-button-filled-label-text-color: #{style-definitions.$text-on-accent-color};
+                --mat-button-filled-state-layer-color: #{style-definitions.$text-on-accent-color};
+
+                &:hover {
+                    --mat-button-filled-container-color: #{style-definitions.$main-color-hover};
+                }
+            }
+        }
+
+        .auth-alternate {
+            display: flex;
+            margin: 20px 0 0;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            line-height: 1.5;
+        }
+    }
+}
+
+@media (max-width: 700px) {
+    .auth-page {
+        min-height: auto;
+        padding-top: 20px;
+        padding-bottom: 20px;
+
+        .auth-card {
+            padding-right: 20px;
+            padding-left: 20px;
+        }
+    }
+
+}
