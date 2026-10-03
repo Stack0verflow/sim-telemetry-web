@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authenticationGuard } from './shared/guards/authentication';
 
 export const routes: Routes = [
     {
@@ -7,6 +8,7 @@ export const routes: Routes = [
     },
     {
         path: 'account',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/account/account').then((m) => m.Account),
     },
     {
@@ -28,6 +30,7 @@ export const routes: Routes = [
     },
     {
         path: 'login',
+        canMatch: [authenticationGuard('guest')],
         loadComponent: () => import('./pages/login/login').then((m) => m.Login),
     },
     {
@@ -48,6 +51,7 @@ export const routes: Routes = [
     },
     {
         path: 'signup',
+        canMatch: [authenticationGuard('guest')],
         loadComponent: () => import('./pages/signup/signup').then((m) => m.Signup),
     },
     {
