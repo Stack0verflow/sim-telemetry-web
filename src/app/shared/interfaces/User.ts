@@ -18,6 +18,17 @@ export interface SignupRequest {
     passwordConfirmation: string;
 }
 
+export interface UpdateProfileRequest {
+    username: string;
+    email: string;
+}
+
+export interface ChangePasswordRequest {
+    currentPassword: string;
+    newPassword: string;
+    passwordConfirmation: string;
+}
+
 export interface ApiError {
     error: {
         code: string;

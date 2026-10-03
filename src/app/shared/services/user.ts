@@ -4,7 +4,14 @@ import { environment } from '../../../environments/environment';
 import { Observable, of, throwError } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { User as UserModel, SignupRequest, LoginRequest, AuthResponse } from '../interfaces/User';
+import {
+    AuthResponse,
+    ChangePasswordRequest,
+    LoginRequest,
+    SignupRequest,
+    UpdateProfileRequest,
+    User as UserModel,
+} from '../interfaces/User';
 
 @Service()
 export class User {
@@ -54,6 +61,23 @@ export class User {
                     return throwError(() => error);
                 }),
             );
+    }
+
+    updateProfile(request: UpdateProfileRequest): Observable<UserModel> {
+        return this.http
+            .patch<AuthResponse>(`${this.authUrl}/change/profile`, request, {
+                withCredentials: true,
+            })
+            .pipe(
+                map((response) => response.user),
+                tap((user) => this.currentUserState.set(user)),
+            );
+    }
+
+    changePassword(request: ChangePasswordRequest): Observable<void> {
+        return this.http.patch<void>(`${this.authUrl}/change/password`, request, {
+            withCredentials: true,
+        });
     }
 
     logout(): Observable<void> {

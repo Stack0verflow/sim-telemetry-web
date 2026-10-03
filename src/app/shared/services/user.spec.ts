@@ -2,7 +2,13 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, SignupRequest, User as UserModel } from '../interfaces/User';
+import {
+    ChangePasswordRequest,
+    LoginRequest,
+    SignupRequest,
+    UpdateProfileRequest,
+    User as UserModel,
+} from '../interfaces/User';
 import { User } from './user';
 
 describe('User', () => {
@@ -25,6 +31,15 @@ describe('User', () => {
         ...loginRequest,
         email: 'driver@example.com',
         passwordConfirmation: 'Strong1!',
+    };
+    const updateProfileRequest: UpdateProfileRequest = {
+        username: 'faster-driver',
+        email: 'faster-driver@example.com',
+    };
+    const changePasswordRequest: ChangePasswordRequest = {
+        currentPassword: 'Strong1!',
+        newPassword: 'Changed1!',
+        passwordConfirmation: 'Changed1!',
     };
 
     beforeEach(() => {
@@ -145,6 +160,89 @@ describe('User', () => {
         expect(resultError?.status).toBe(500);
         expect(service.currentUser()).toEqual(user);
         expect(service.isAuthenticated()).toBeTrue();
+    });
+
+    it('should update the profile and replace the current user', () => {
+        logIn();
+        const updatedUser: UserModel = {
+            ...user,
+            ...updateProfileRequest,
+            updatedAt: '2026-10-03T11:00:00.000Z',
+        };
+        let result: UserModel | undefined;
+
+        service.updateProfile(updateProfileRequest).subscribe((response) => {
+            result = response;
+        });
+
+        const request = httpController.expectOne(`${authUrl}/change/profile`);
+        expect(request.request.method).toBe('PATCH');
+        expect(request.request.body).toEqual(updateProfileRequest);
+        expect(request.request.withCredentials).toBeTrue();
+
+        request.flush({ user: updatedUser });
+
+        expect(result).toEqual(updatedUser);
+        expect(service.currentUser()).toEqual(updatedUser);
+    });
+
+    it('should preserve the current user when the profile update fails', () => {
+        logIn();
+        let resultError: HttpErrorResponse | undefined;
+
+        service.updateProfile(updateProfileRequest).subscribe({
+            error: (error: HttpErrorResponse) => {
+                resultError = error;
+            },
+        });
+
+        httpController.expectOne(`${authUrl}/change/profile`).flush(null, {
+            status: 409,
+            statusText: 'Conflict',
+        });
+
+        expect(resultError?.status).toBe(409);
+        expect(service.currentUser()).toEqual(user);
+    });
+
+    it('should change the password without replacing the current user', () => {
+        logIn();
+        let completed = false;
+
+        service.changePassword(changePasswordRequest).subscribe({
+            complete: () => {
+                completed = true;
+            },
+        });
+
+        const request = httpController.expectOne(`${authUrl}/change/password`);
+        expect(request.request.method).toBe('PATCH');
+        expect(request.request.body).toEqual(changePasswordRequest);
+        expect(request.request.withCredentials).toBeTrue();
+
+        request.flush(null);
+
+        expect(completed).toBeTrue();
+        expect(service.currentUser()).toEqual(user);
+    });
+
+    it('should preserve the current user when changing the password fails', () => {
+        logIn();
+        let resultError: HttpErrorResponse | undefined;
+
+        service.changePassword(changePasswordRequest).subscribe({
+            error: (error: HttpErrorResponse) => {
+                resultError = error;
+            },
+        });
+
+        httpController.expectOne(`${authUrl}/change/password`).flush(null, {
+            status: 400,
+            statusText: 'Bad Request',
+        });
+
+        expect(resultError?.status).toBe(400);
+        expect(service.currentUser()).toEqual(user);
     });
 
     it('should log out and clear the current user', () => {
