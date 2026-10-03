@@ -1,0 +1,156 @@
+@use '../../../utilities/style-definitions.scss';
+
+.account-page {
+    display: flex;
+    width: min(100%, 1440px);
+    margin: 0 auto;
+    align-items: center;
+    flex-direction: column;
+    gap: 20px;
+
+    #account-title {
+        margin: 0;
+    }
+}
+
+.profile-card {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    width: min(100%, 800px);
+    padding: clamp(20px, 5vw, 40px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+    box-shadow: 0 20px 50px color-mix(in srgb, #{style-definitions.$theme-level-1} 35%, transparent);
+    align-items: center;
+    gap: clamp(20px, 5vw, 40px);
+
+    .profile-picture {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .profile-content {
+        min-width: 0;
+
+        .profile-details {
+            display: flex;
+            margin: 0;
+            flex-direction: column;
+            gap: 20px;
+
+            dt, dd {
+                overflow-wrap: anywhere;
+            }
+
+            dd {
+                margin-top: 4px !important;
+            }
+        }
+    }
+}
+
+.action-button {
+    background-color: style-definitions.$secondary-color !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: style-definitions.$standard-border-radius;
+
+    &:hover {
+        background-color: style-definitions.$secondary-color-hover !important;
+    }
+}
+
+.logout-button, .save-button {
+    background-color: style-definitions.$main-color !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: style-definitions.$standard-border-radius;
+
+    &:hover {
+        background-color: style-definitions.$main-color-hover !important;
+    }
+
+    &:disabled {
+        background-color: style-definitions.$theme-level-4 !important;
+        color: style-definitions.$text-on-accent-color !important;
+        opacity: 0.5;
+    }
+}
+
+.profile-actions,
+.form-actions {
+    display: flex;
+    margin-top: 30px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.account-form {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+
+    --mat-form-field-outlined-caret-color: #{style-definitions.$main-color};
+    --mat-form-field-outlined-focus-label-text-color: #{style-definitions.$main-color};
+    --mat-form-field-outlined-focus-outline-color: #{style-definitions.$main-color};
+
+    h2 {
+        margin-bottom: 10px !important;
+    }
+
+    mat-form-field {
+        width: 100%;
+    }
+
+    mat-icon {
+        overflow: visible;
+    }
+
+    .form-actions {
+        margin-top: 5px;
+        justify-content: flex-end;
+    }
+}
+
+.password-hint {
+    margin: -4px 0 4px;
+    line-height: 1.5;
+}
+
+/* media queries */
+@media (max-width: 700px) {
+    .account-page {
+        gap: 15px;
+    }
+
+    .profile-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+
+        .profile-content {
+            width: 100%;
+
+            .profile-details {
+                text-align: center;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+
+                button {
+                    width: 100%;
+                }
+            }
+        }
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+
+        button {
+            width: 100%;
+        }
+    }
+}
