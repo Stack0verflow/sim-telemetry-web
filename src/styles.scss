@@ -148,6 +148,43 @@ nav {
     user-select: none;
 }
 
+/* Snackbar styling */
+.snackbar-info {
+    background-color: style-definitions.$secondary-color !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$secondary-color !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
+.snackbar-success {
+    background-color: style-definitions.$green !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$green !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
+.snackbar-error {
+    background-color: style-definitions.$dark-red !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$dark-red !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
 /* Element widths and heights */
 .width-100 {
     width: 100% !important;
