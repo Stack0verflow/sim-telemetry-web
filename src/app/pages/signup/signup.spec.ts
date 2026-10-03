@@ -1,24 +1,69 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { User as UserModel } from '../../shared/interfaces/User';
+import { Common } from '../../shared/services/common';
+import { User } from '../../shared/services/user';
 import { Signup } from './signup';
 
 describe('Signup', () => {
     let component: Signup;
     let fixture: ComponentFixture<Signup>;
     let element: HTMLElement;
+    let router: Router;
+    let userService: jasmine.SpyObj<User>;
+    let commonService: jasmine.SpyObj<Common>;
+
+    const user: UserModel = {
+        id: 'user-1',
+        username: 'driver',
+        email: 'driver@example.com',
+        createdAt: '2026-10-03T10:00:00.000Z',
+        updatedAt: '2026-10-03T10:00:00.000Z',
+    };
 
     beforeEach(async () => {
+        userService = jasmine.createSpyObj<User>('User', ['me', 'signup']);
+        commonService = jasmine.createSpyObj<Common>('Common', ['openSnackBar']);
+        userService.me.and.returnValue(of(null));
+
         await TestBed.configureTestingModule({
             imports: [Signup],
-            providers: [provideRouter([])],
+            providers: [
+                provideRouter([]),
+                { provide: User, useValue: userService },
+                { provide: Common, useValue: commonService },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(Signup);
         component = fixture.componentInstance;
         element = fixture.nativeElement as HTMLElement;
+        router = TestBed.inject(Router);
 
         fixture.detectChanges();
         await fixture.whenStable();
+    });
+
+    function fillValidForm(): void {
+        component['signupForm'].setValue({
+            email: 'driver@example.com',
+            password: 'Strong1!',
+            passwordConfirmation: 'Strong1!',
+            username: 'driver',
+        });
+    }
+
+    it('should redirect an authenticated user to the dashboard', () => {
+        userService.me.and.returnValue(of(user));
+        const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+        const authenticatedFixture = TestBed.createComponent(Signup);
+
+        authenticatedFixture.detectChanges();
+
+        expect(userService.me).toHaveBeenCalled();
+        expect(navigateSpy).toHaveBeenCalledOnceWith(['/dashboard']);
     });
 
     it('should require every credential and keep submit disabled while invalid', () => {
@@ -131,5 +176,71 @@ describe('Signup', () => {
         const link = element.querySelector<HTMLAnchorElement>('.auth-alternate a');
 
         expect(link?.getAttribute('href')).toBe('/login');
+    });
+
+    it('should not submit an invalid form', () => {
+        component['onSubmit']();
+
+        expect(userService.signup).not.toHaveBeenCalled();
+    });
+
+    it('should sign up and navigate to the dashboard', () => {
+        fillValidForm();
+        userService.signup.and.returnValue(of(user));
+        const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+        component['onSubmit']();
+
+        expect(userService.signup).toHaveBeenCalledOnceWith({
+            email: 'driver@example.com',
+            password: 'Strong1!',
+            passwordConfirmation: 'Strong1!',
+            username: 'driver',
+        });
+        expect(navigateSpy).toHaveBeenCalledOnceWith(['/dashboard']);
+    });
+
+    it('should not navigate when signup returns no user', () => {
+        fillValidForm();
+        userService.signup.and.returnValue(of(null as unknown as UserModel));
+        const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+        component['onSubmit']();
+
+        expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should display the API message when signup fails', () => {
+        fillValidForm();
+        const httpError = new HttpErrorResponse({
+            error: {
+                error: {
+                    code: 'USERNAME_TAKEN',
+                    message: 'Username is already taken',
+                },
+            },
+            status: 409,
+        });
+        userService.signup.and.returnValue(throwError(() => httpError));
+        const consoleErrorSpy = spyOn(console, 'error');
+
+        component['onSubmit']();
+
+        expect(consoleErrorSpy).toHaveBeenCalledOnceWith(httpError);
+        expect(commonService.openSnackBar).toHaveBeenCalledOnceWith(
+            'Username is already taken',
+            'error',
+        );
+    });
+
+    it('should display a fallback message when signup fails without an API message', () => {
+        fillValidForm();
+        const httpError = new HttpErrorResponse({ error: {}, status: 500 });
+        userService.signup.and.returnValue(throwError(() => httpError));
+        spyOn(console, 'error');
+
+        component['onSubmit']();
+
+        expect(commonService.openSnackBar).toHaveBeenCalledOnceWith('Signup failed', 'error');
     });
 });

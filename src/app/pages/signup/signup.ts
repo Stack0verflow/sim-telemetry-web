@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Common } from '../../shared/services/common';
 import {
     AbstractControl,
     FormControl,
@@ -12,9 +13,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
+import { User } from '../../shared/services/user';
+import { ApiError } from '../../shared/interfaces/User';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     imports: [
@@ -29,8 +33,11 @@ import { environment } from '../../../environments/environment';
     styleUrl: './signup.scss',
     templateUrl: './signup.html',
 })
-export class Signup {
+export class Signup implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
+    protected readonly userService = inject(User);
+    protected readonly commonService = inject(Common);
+    private readonly router = inject(Router);
     protected readonly passwordHidden = signal(true);
     protected readonly passwordConfirmationHidden = signal(true);
 
@@ -78,9 +85,30 @@ export class Signup {
             });
     }
 
+    ngOnInit(): void {
+        this.userService.me().subscribe((user) => {
+            if (user) {
+                void this.router.navigate(['/dashboard']);
+            }
+        });
+    }
+
     protected onSubmit(): void {
         if (this.signupForm.valid) {
-            console.log('Signup form is valid:', this.signupForm.value);
+            this.userService.signup(this.signupForm.getRawValue()).subscribe({
+                next: (user) => {
+                    if (user) {
+                        void this.router.navigate(['/dashboard']);
+                    }
+                },
+                error: (httpError: HttpErrorResponse) => {
+                    const apiError = httpError.error as ApiError;
+                    const message = apiError.error?.message ?? 'Signup failed';
+
+                    console.error(httpError);
+                    this.commonService.openSnackBar(message, 'error');
+                },
+            });
         }
     }
 }
