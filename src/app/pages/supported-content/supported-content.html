@@ -10,19 +10,19 @@
         <dl class="header-grid grid-4-cols">
             <div class="summary-card">
                 <dt class="font-label text-secondary">Track layouts</dt>
-                <dd class="font-h1 text-accent text-bold text-center">{{ totalTrackLayouts }}</dd>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalTrackLayouts() }}</dd>
             </div>
             <div class="summary-card">
                 <dt class="font-label text-secondary">Track maps</dt>
-                <dd class="font-h1 text-accent text-bold text-center">{{ trackLayoutsWithMaps.length }}</dd>
+                <dd class="font-h1 text-accent text-bold text-center">{{ trackLayoutsWithMaps().length }}</dd>
             </div>
             <div class="summary-card">
                 <dt class="font-small text-secondary">Cars</dt>
-                <dd class="font-h1 text-accent text-bold text-center">{{ totalCars }}</dd>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalCars() }}</dd>
             </div>
             <div class="summary-card">
                 <dt class="font-small text-secondary">Car classes</dt>
-                <dd class="font-h1 text-accent text-bold text-center">{{ totalCarClasses }}</dd>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalCarClasses() }}</dd>
             </div>
         </dl>
     </header>
@@ -32,7 +32,7 @@
             <h2 id="tracks-title" class="font-xl">Track layouts</h2>
             <p class="font-main text-secondary">
                 These are the track layouts that have visual map support, followed by every additional supported circuit.
-                All {{ totalTrackLayouts }} track layouts are supported and recognized by the telemetry recording system,
+                All {{ totalTrackLayouts() }} track layouts are supported and recognized by the telemetry recording system,
                 including those without track maps, however they may lack some visual representation.
             </p>
         </header>
@@ -40,12 +40,12 @@
         <div class="subsection-heading flex-row align-center space-between">
             <h3 class="font-h2">Available track maps</h3>
             <span class="count-badge font-label text-secondary">
-                {{ trackLayoutsWithMaps.length }} layouts
+                {{ trackLayoutsWithMaps().length }} layouts
             </span>
         </div>
 
         <div class="grid-5-cols track-map-grid">
-            @for (track of trackLayoutsWithMaps; track track.name) {
+            @for (track of trackLayoutsWithMaps(); track track.name) {
                 <figure class="track-card">
                     <img
                         class="track-country-flag"
@@ -75,12 +75,12 @@
             <div class="subsection-heading flex-row align-center space-between">
                 <h3 class="font-h2">Additional supported layouts</h3>
                 <span class="count-badge font-label text-secondary">
-                    {{ remainingTrackLayouts.length }} layouts
+                    {{ remainingTrackLayouts().length }} layouts
                 </span>
             </div>
 
             <ul class="name-list track-name-list grid-5-cols">
-                @for (track of remainingTrackLayouts; track track) {
+                @for (track of remainingTrackLayouts(); track track) {
                     <li class="font-small bg-2">
                         <img
                             [src]="getCountryFlagPath(track.country) | convertToPath"
@@ -105,7 +105,7 @@
         </header>
 
         <div class="car-class-list">
-            @for (carClass of carClasses; track carClass.name) {
+            @for (carClass of carClasses(); track carClass.name) {
                 <article class="car-class-card bg-2">
                     <header class="car-class-heading flex-row align-center space-between">
                         <h3 class="font-h2">{{ carClass.name }}</h3>
