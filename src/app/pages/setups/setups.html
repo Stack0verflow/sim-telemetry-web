@@ -1,1 +1,136 @@
-<p>setups works!</p>
+<article class="setups-page text-main">
+    <header class="page-header">
+        <h1 class="font-xxl">Setup Hub</h1>
+        <p class="page-description font-main text-secondary">
+            Browse car setups shared by the community
+        </p>
+    </header>
+
+    @if (isLoading()) {
+        <section class="status-card" aria-live="polite">
+            <h2 class="font-h2">Loading setups</h2>
+            <p class="font-small text-secondary">Collecting the latest public setups...</p>
+        </section>
+    } @else if (hasLoadError()) {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Setups could not be loaded</h2>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+        </section>
+    } @else {
+        <div class="filter-controls">
+            <button
+                #filterToggle
+                mat-flat-button
+                type="button"
+                class="mobile-filter-trigger"
+                aria-controls="setup-filter-panel"
+                [attr.aria-expanded]="isFilterMenuOpen()"
+                (click)="openFilterMenu()"
+            >
+                <mat-icon>filter_list</mat-icon>
+                Filters
+            </button>
+
+            <div
+                class="filter-backdrop"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                aria-hidden="true"
+                (click)="closeFilterMenu()"
+                (wheel)="$event.preventDefault()"
+            ></div>
+
+            <aside
+                id="setup-filter-panel"
+                class="filter-panel"
+                aria-label="Setup filters"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                [attr.role]="isMobileViewport() ? 'dialog' : 'region'"
+                [attr.aria-modal]="isMobileViewport() && isFilterMenuOpen() ? 'true' : null"
+                [attr.aria-hidden]="isMobileViewport() && !isFilterMenuOpen() ? 'true' : null"
+                [cdkTrapFocus]="isMobileViewport() && isFilterMenuOpen()"
+                [cdkTrapFocusAutoCapture]="isMobileViewport() && isFilterMenuOpen()"
+            >
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="filter-panel-close"
+                    aria-label="Close filters"
+                    (click)="closeFilterMenu()"
+                >
+                    <mat-icon>close</mat-icon>
+                </button>
+
+                <app-filter-card
+                    [gameNames]="gameNames()"
+                    [trackNames]="trackNames()"
+                    [carNames]="carNames()"
+                    [conditionNames]="conditionNames()"
+                    (selectedGame)="updateSelectedGame($event)"
+                    (selectedTrack)="updateSelectedTrack($event)"
+                    (selectedCar)="updateSelectedCar($event)"
+                    (selectedConditions)="updateSelectedConditions($event)"
+                />
+            </aside>
+        </div>
+
+        @if (publicSetups().length === 0) {
+            <section class="status-card margin-top-20">
+                <h2 class="font-h2">No public setups available</h2>
+                <p class="font-small text-secondary">Public setups will appear here once they are shared.</p>
+            </section>
+        } @else {
+            <div class="results-heading flex-row align-center space-between">
+                <h2 class="font-h2 text-no-margin">Available setups</h2>
+                <span class="result-count font-label text-secondary">
+                    {{ filteredSetups().length }} of {{ publicSetups().length }} setups
+                </span>
+            </div>
+
+            @if (filteredSetups().length === 0) {
+                <section class="status-card">
+                    <h2 class="font-h2">No matching setups</h2>
+                    <p class="font-small text-secondary">Change one or more filters to see additional results.</p>
+                </section>
+            } @else {
+                <section class="setup-list grid-3-cols" aria-label="Public setups">
+                    @for (setup of filteredSetups(); track setup.id) {
+                        <app-card customClassList="setup-metadata-card">
+                            <ng-container card-header>
+                                <h2 class="setup-name font-main text-no-margin">{{ setup.name }}</h2>
+                            </ng-container>
+
+                            <dl class="setup-metadata">
+                                <div>
+                                    <dt class="font-label text-secondary">User</dt>
+                                    <dd class="font-small">{{ setup.username }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Game</dt>
+                                    <dd class="font-small">{{ setup.gameName }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Track</dt>
+                                    <dd class="font-small">{{ setup.trackName }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Car</dt>
+                                    <dd class="font-small">{{ setup.carName }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Conditions</dt>
+                                    <dd class="font-small text-capitalize">{{ setup.conditionsName }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Last updated</dt>
+                                    <dd class="font-small">
+                                        <time [attr.datetime]="setup.lastUpdatedAt">{{ setup.lastUpdatedAtLabel }}</time>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </app-card>
+                    }
+                </section>
+            }
+        }
+    }
+</article>
