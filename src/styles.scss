@@ -301,6 +301,10 @@ nav {
     font-style: italic;
 }
 
+.text-capitalize {
+    text-transform: capitalize;
+}
+
 .text-main {
     color: style-definitions.$text-main-color;
 }
@@ -412,6 +416,13 @@ nav {
 @media (max-width: 1024px) {
     .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Grid styles (mobile) */
+@media (max-width: 700px) {
+    .grid-4-cols, .grid-3-cols {
+        grid-template-columns: 1fr;
     }
 }
 
