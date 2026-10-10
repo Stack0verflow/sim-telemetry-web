@@ -8,9 +8,7 @@ import type {
     CarClassGroup,
 } from '../../shared/interfaces/SupportedContent';
 import { Common } from '../../shared/services/common';
-
-const sortByName = (first: string, second: string): number =>
-    first.localeCompare(second, undefined, { sensitivity: 'base' });
+import { sortByName } from '../../shared/utilities/collection';
 
 @Component({
     imports: [ConvertToPathPipe],
