@@ -5,6 +5,7 @@ import type { Game, Track, TrackLayout, Car } from '../interfaces/CommonData';
 import type { TrackLayoutCard } from '../interfaces/SupportedContent';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { PublicSetup } from '../interfaces/Setup';
 
 @Service()
 export class Common {
@@ -39,5 +40,13 @@ export class Common {
 
     getAllCars(): Observable<Car[]> {
         return this.http.get<Car[]>(`${this.baseUrl}/cars`);
+    }
+
+    getSetupsToCompare(): PublicSetup[] {
+        return JSON.parse(localStorage.getItem('setupsToCompare') ?? '[]') || [];
+    }
+
+    setSetupsToCompare(setups: PublicSetup[]): void {
+        localStorage.setItem('setupsToCompare', JSON.stringify(setups));
     }
 }
