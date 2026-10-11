@@ -94,40 +94,58 @@
             } @else {
                 <section class="setup-list grid-3-cols" aria-label="Public setups">
                     @for (setup of filteredSetups(); track setup.id) {
-                        <app-card customClassList="setup-metadata-card">
-                            <ng-container card-header>
-                                <h2 class="setup-name font-main text-no-margin">{{ setup.name }}</h2>
-                            </ng-container>
+                        <a
+                            class="setup-link"
+                            [attr.href]="'/setup/' + setup.id"
+                            [attr.aria-label]="'View setup ' + setup.name"
+                        >
+                            <app-card customClassList="setup-metadata-card margin-0">
+                                <ng-container card-header>
+                                    <h2 class="setup-name font-main text-no-margin">{{ setup.name }}</h2>
+                                </ng-container>
 
-                            <dl class="setup-metadata">
-                                <div>
-                                    <dt class="font-label text-secondary">User</dt>
-                                    <dd class="font-small">{{ setup.username }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="font-label text-secondary">Game</dt>
-                                    <dd class="font-small">{{ setup.gameName }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="font-label text-secondary">Track</dt>
-                                    <dd class="font-small">{{ setup.trackName }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="font-label text-secondary">Car</dt>
-                                    <dd class="font-small">{{ setup.carName }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="font-label text-secondary">Conditions</dt>
-                                    <dd class="font-small text-capitalize">{{ setup.conditionsName }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="font-label text-secondary">Last updated</dt>
-                                    <dd class="font-small">
-                                        <time [attr.datetime]="setup.lastUpdatedAt">{{ setup.lastUpdatedAtLabel }}</time>
-                                    </dd>
-                                </div>
-                            </dl>
-                        </app-card>
+                                <dl class="setup-metadata">
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">User</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <img [src]="'/profile-default.png'" alt="{{ setup.username }} icon" width="24">
+                                            {{ setup.username }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Game</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <img [src]="'/game-icons/' + setup.gameAbbreviation + '.png'" alt="{{ setup.gameName }} icon" width="24">
+                                            {{ setup.gameName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Track</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <img [src]="'/country-flags/wide/' + setup.trackCountry + '.svg'" alt="{{ setup.trackName }} icon" height="18" width="24">
+                                            {{ setup.trackName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Car</dt>
+                                        <dd class="grid-col-5 font-small">{{ setup.carName }}</dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Conditions</dt>
+                                        <dd class="grid-col-5 font-small text-capitalize">
+                                            <mat-icon>{{ setup.conditionsIcon }}</mat-icon>
+                                            {{ setup.conditionsName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Last updated</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <time [attr.datetime]="setup.lastUpdatedAt">{{ setup.lastUpdatedAtLabel }}</time>
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </app-card>
+                        </a>
                     }
                 </section>
             }

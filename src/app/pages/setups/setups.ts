@@ -19,7 +19,12 @@ import { Card } from '../../shared/elements/card/card';
 import { FilterCard } from '../../shared/elements/filter-card/filter-card';
 import { Common } from '../../shared/services/common';
 import { Setup as SetupService } from '../../shared/services/setup';
-import { getNamesById } from '../../shared/utilities/collection';
+import {
+    gameAbbreviationsTransformedById,
+    getConditionsIcon,
+    getNamesById,
+    trackCountriesTransformedById,
+} from '../../shared/utilities/collection';
 import {
     ALL_FILTER_VALUE,
     NOT_SPECIFIED_VALUE,
@@ -71,18 +76,23 @@ export class Setups {
         }).pipe(
             map(({ setups, games, tracks, cars }) => {
                 const gamesById = getNamesById(games);
+                const gameAbbreviations = gameAbbreviationsTransformedById(games);
                 const tracksById = getNamesById(tracks);
+                const trackCountries = trackCountriesTransformedById(tracks);
                 const carsById = getNamesById(cars);
 
                 return setups
                     .map((setup): SetupListItem => ({
                         ...setup,
                         gameName: gamesById.get(setup.gameId) ?? 'Unknown game',
+                        gameAbbreviation: gameAbbreviations.get(setup.gameId) ?? '',
                         trackName: tracksById.get(setup.trackId) ?? 'Unknown track',
+                        trackCountry: trackCountries.get(setup.trackId) ?? '',
                         carName: setup.carId
                             ? (carsById.get(setup.carId) ?? 'Unknown car')
                             : NOT_SPECIFIED_VALUE,
                         conditionsName: setup.conditions || NOT_SPECIFIED_VALUE,
+                        conditionsIcon: getConditionsIcon(setup.conditions),
                         createdAtLabel: formatTimestamp(setup.createdAt),
                         lastUpdatedAtLabel: formatTimestamp(setup.lastUpdatedAt),
                     }))
