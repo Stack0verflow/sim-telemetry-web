@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 @Component({
     imports: [],
     selector: 'app-sessions',
-    styleUrl: './sessions.scss',
-    templateUrl: './sessions.html',
+    styleUrl: './my-sessions.scss',
+    templateUrl: './my-sessions.html',
 })
-export class Sessions {}
+export class MySessions {}

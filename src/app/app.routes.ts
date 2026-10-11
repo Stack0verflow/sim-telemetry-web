@@ -34,6 +34,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/login/login').then((m) => m.Login),
     },
     {
+        path: 'my-sessions',
+        loadComponent: () => import('./pages/my-sessions/my-sessions').then((m) => m.MySessions),
+    },
+    {
+        path: 'my-setups',
+        loadComponent: () => import('./pages/my-setups/my-setups').then((m) => m.MySetups),
+    },
+    {
         path: 'player',
         loadComponent: () => import('./pages/player/player').then((m) => m.Player),
     },
@@ -42,8 +50,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/releases/releases').then((m) => m.Releases),
     },
     {
-        path: 'sessions',
-        loadComponent: () => import('./pages/sessions/sessions').then((m) => m.Sessions),
+        path: 'setup',
+        loadComponent: () => import('./pages/setup/setup').then((m) => m.Setup),
+    },
+    {
+        path: 'setup-comparison',
+        loadComponent: () =>
+            import('./pages/setup-comparison/setup-comparison').then((m) => m.SetupComparison),
     },
     {
         path: 'setups',
