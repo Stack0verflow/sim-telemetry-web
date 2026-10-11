@@ -11,6 +11,26 @@
             </div>
             @if (showIcons) {
                 <div class="icons">
+                    @if (isOwnSetup) {
+                        <button
+                            mat-icon-button
+                            class="visibility-button"
+                            (click)="toggleSetupVisibility()"
+                            [attr.aria-label]="setup.isPublic ? 'Make setup private' : 'Make setup public'"
+                            [title]="setup.isPublic ? 'Make setup private' : 'Make setup public'"
+                        >
+                            <mat-icon
+                                class="visibility-icon-current"
+                                [class.public]="setup.isPublic"
+                                fontSet="material-icons-outlined"
+                            >{{ setup.isPublic ? 'lock_open' : 'lock' }}</mat-icon>
+                            <mat-icon
+                                class="visibility-icon-action"
+                                fontSet="material-icons-outlined"
+                                aria-hidden="true"
+                            >{{ setup.isPublic ? 'lock' : 'lock_open' }}</mat-icon>
+                        </button>
+                    }
                     <button
                         mat-icon-button
                         (click)="toggleFavoriteStatus()"
@@ -32,20 +52,24 @@
                     >
                         <mat-icon>balance</mat-icon>
                     </button>
-                    <button mat-icon-button (click)="deleteSetup()" title="Delete setup">
-                        <mat-icon fontSet="material-icons-outlined">delete</mat-icon>
-                    </button>
+                    @if (isOwnSetup) {
+                        <button mat-icon-button (click)="deleteSetup()" title="Delete setup">
+                            <mat-icon fontSet="material-icons-outlined">delete</mat-icon>
+                        </button>
+                    }
                 </div>
             } @else {
                 <button mat-button class="change-setup-button" (click)="toggleCompareStatus()">Change setup</button>
             }
         </section>
-        <section class="tags-section">
-            <div><span class="font-small text-no-margin">{{ gameName }}</span></div>
-            <div><span class="font-small text-no-margin">{{ trackName }}</span></div>
-            <div><span class="font-small text-no-margin">{{ carName }}</span></div>
-            <div><span class="font-small text-no-margin">{{ setup.conditions | capitalize }}</span></div>
-        </section>
+        @if (showTags) {
+            <section class="tags-section">
+                <div><span class="font-small text-no-margin">{{ gameName }}</span></div>
+                <div><span class="font-small text-no-margin">{{ trackName }}</span></div>
+                <div><span class="font-small text-no-margin">{{ carName }}</span></div>
+                <div><span class="font-small text-no-margin">{{ setup.conditions | capitalize }}</span></div>
+            </section>
+        }
         @if (bestLapTime) {
             <p class="font-main text-no-margin">Best Lap: {{ bestLapTime }}</p>
         }

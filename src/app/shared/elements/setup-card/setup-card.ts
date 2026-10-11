@@ -1,33 +1,40 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { Setup } from '../../interfaces/Setup';
+import { PublicSetup } from '../../interfaces/Setup';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CapitalizePipe } from '../../pipes/capitalize-pipe';
 import { SetupValueWithoutId } from '../../interfaces/Setup';
+import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 @Component({
     selector: 'app-setup-card',
-    imports: [MatIconModule, MatButtonModule, CapitalizePipe, MatExpansionModule],
+    imports: [MatIconModule, MatButtonModule, MatDialogModule, CapitalizePipe, MatExpansionModule],
     templateUrl: './setup-card.html',
     styleUrl: './setup-card.scss',
 })
 export class SetupCard {
-    @Input() setup!: Setup;
+    private readonly dialog = inject(MatDialog);
+
+    @Input() setup!: PublicSetup;
     @Input() favoriteSetups: string[] = [];
-    @Input() setupsToCompare: Setup[] = [];
+    @Input() setupsToCompare: PublicSetup[] = [];
     @Input() gameName!: string;
     @Input() trackName!: string;
     @Input() carName!: string;
     @Input() bestLapTime?: string;
     @Input() customClassList?: string = '';
     @Input() showIcons?: boolean = true;
+    @Input() isOwnSetup?: boolean = false;
+    @Input() showTags?: boolean = true;
     @Input() showBackButton?: boolean = true;
     @Input() showDifferences?: boolean = false;
 
     @Output() closeAction = new EventEmitter<void>();
+    @Output() toggleVisibility = new EventEmitter<void>();
     @Output() updateFavoriteSetups = new EventEmitter<string[]>();
-    @Output() updateCompareStatus = new EventEmitter<Setup[]>();
+    @Output() updateCompareStatus = new EventEmitter<PublicSetup[]>();
     @Output() deleteAction = new EventEmitter<void>();
 
     closeCard(): void {
@@ -72,6 +79,27 @@ export class SetupCard {
         this.updateFavoriteSetups.emit(this.favoriteSetups);
     }
 
+    toggleSetupVisibility(): void {
+        const dialogRef = this.dialog.open(ConfirmDialog, {
+            panelClass: 'confirm-dialog-panel',
+        });
+
+        dialogRef.componentRef?.setInput('title', 'Change setup visibility');
+        dialogRef.componentRef?.setInput(
+            'description',
+            `Are you sure you want to change the visibility to ${this.setup.isPublic ? 'private' : 'public'}?
+            ${this.setup.isPublic ? 'Other users will not be able to see this setup.' : 'This setup will be visible to all users across the app.'}`,
+        );
+        dialogRef.componentRef?.setInput('cancelButtonTitle', 'Cancel');
+        dialogRef.componentRef?.setInput('confirmButtonTitle', 'Change');
+
+        dialogRef.afterClosed().subscribe((confirmed: boolean | undefined) => {
+            if (confirmed) {
+                this.toggleVisibility.emit();
+            }
+        });
+    }
+
     toggleCompareStatus(): void {
         const setupIds: string[] = this.setupsToCompare.flatMap((s) => s.id);
         if (setupIds.includes(this.setup.id)) {
@@ -89,7 +117,23 @@ export class SetupCard {
     }
 
     deleteSetup(): void {
-        this.deleteAction.emit();
+        const dialogRef = this.dialog.open(ConfirmDialog, {
+            panelClass: 'confirm-dialog-panel',
+        });
+
+        dialogRef.componentRef?.setInput('title', 'Delete setup');
+        dialogRef.componentRef?.setInput(
+            'description',
+            `Are you sure you want to delete "${this.setup.name}"? This action cannot be undone.`,
+        );
+        dialogRef.componentRef?.setInput('cancelButtonTitle', 'Cancel');
+        dialogRef.componentRef?.setInput('confirmButtonTitle', 'Delete');
+
+        dialogRef.afterClosed().subscribe((confirmed: boolean | undefined) => {
+            if (confirmed) {
+                this.deleteAction.emit();
+            }
+        });
     }
 
     // checks if the given setup value is different than any other setup value (in the same category)
