@@ -185,6 +185,18 @@ nav {
     }
 }
 
+/* Material expansion panel styling */
+:root {
+    @include mat.expansion-overrides((
+        container-background-color: transparent,
+        container-elevation-shadow: 0px,
+    ));
+
+    mat-expansion-panel-header {
+        user-select: none;
+    }
+}
+
 /* Element widths and heights */
 .width-100 {
     width: 100% !important;
@@ -367,7 +379,7 @@ nav {
 }
 
 /* Grid styles (Desktop) */
-@for $i from 1 through 6 {
+@for $i from 1 through 8 {
     .grid-#{$i}-cols {
         display: grid;
         grid-template-columns: repeat($i, 1fr);
@@ -380,7 +392,7 @@ nav {
 }
 
 /* Grid column styles (Desktop) */
-@for $i from 1 through 6 {
+@for $i from 1 through 8 {
     .grid-col-#{$i} {
         grid-column: span $i;
     }
@@ -403,7 +415,7 @@ nav {
 
 /* Grid column styles (Laptop L) */
 @media (max-width: 1440px) {
-    .grid-col-6, .grid-col-5 {
+    .grid-col-8, .grid-col-7, .grid-col-6, .grid-col-5 {
         grid-column: span 4;
     }
 
@@ -414,7 +426,7 @@ nav {
 
 /* Grid styles (laptop) */
 @media (max-width: 1024px) {
-    .grid-6-cols, .grid-5-cols {
+    .grid-col-8, .grid-col-7, .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(2, 1fr);
     }
 }
