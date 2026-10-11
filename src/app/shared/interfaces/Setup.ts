@@ -32,9 +32,29 @@ export interface PublicSetup extends Setup {
 
 export interface SetupListItem extends PublicSetup {
     gameName: string;
+    gameAbbreviation: string;
     trackName: string;
+    trackCountry: string;
     carName: string;
     conditionsName: string;
+    conditionsIcon: string;
     createdAtLabel: string;
     lastUpdatedAtLabel: string;
+}
+
+export interface SetupVisibilityRequest {
+    isPublic: boolean;
+}
+
+export interface SetupVisibilityResponse {
+    id: string;
+    isPublic: boolean;
+    lastUpdatedAt: string;
+}
+
+export interface SetupDeleteResponse {
+    results: {
+        id: string;
+        status: 'deleted';
+    }[];
 }
