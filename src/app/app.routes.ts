@@ -50,8 +50,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/releases/releases').then((m) => m.Releases),
     },
     {
-        path: 'setup',
+        path: 'setup/:id',
         loadComponent: () => import('./pages/setup/setup').then((m) => m.Setup),
+    },
+    {
+        path: 'setup',
+        redirectTo: '/setups',
+        pathMatch: 'full',
     },
     {
         path: 'setup-comparison',
