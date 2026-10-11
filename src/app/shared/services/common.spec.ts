@@ -83,7 +83,13 @@ describe('Common', () => {
 
     it('should get all tracks', () => {
         const tracks: Track[] = [
-            { id: 'track-1', name: 'Track One', abbreviation: 'T1', isClockwise: true },
+            {
+                id: 'track-1',
+                name: 'Track One',
+                abbreviation: 'T1',
+                country: 'Hungary',
+                isClockwise: true,
+            },
         ];
 
         expectGet(service.getAllTracks(), '/tracks', tracks);

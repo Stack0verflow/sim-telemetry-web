@@ -16,8 +16,20 @@ const games: Game[] = [
 ];
 
 const tracks: Track[] = [
-    { id: 'track-a', name: 'Track Alpha', abbreviation: 'TA', isClockwise: true },
-    { id: 'track-b', name: 'Track Beta', abbreviation: 'TB', isClockwise: false },
+    {
+        id: 'track-a',
+        name: 'Track Alpha',
+        abbreviation: 'TA',
+        country: 'United States',
+        isClockwise: true,
+    },
+    {
+        id: 'track-b',
+        name: 'Track Beta',
+        abbreviation: 'TB',
+        country: 'South Africa',
+        isClockwise: false,
+    },
 ];
 
 const cars: Car[] = [
