@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import type { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { Car, Game, Track, TrackLayout } from '../interfaces/CommonData';
+import type { PublicSetup } from '../interfaces/Setup';
 import type { TrackLayoutCard } from '../interfaces/SupportedContent';
 import { Common } from './common';
 
@@ -124,5 +125,37 @@ describe('Common', () => {
         const cars: Car[] = [{ id: 'car-1', name: 'Car One', class: 'GT3' }];
 
         expectGet(service.getAllCars(), '/cars', cars);
+    });
+
+    it('should return the setups stored for comparison', () => {
+        const setups = [{ id: 'setup-1', name: 'Race setup' }] as PublicSetup[];
+        spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(setups));
+
+        expect(service.getSetupsToCompare()).toEqual(setups);
+        expect(localStorage.getItem).toHaveBeenCalledOnceWith('setupsToCompare');
+    });
+
+    it('should return an empty comparison list when no value is stored', () => {
+        spyOn(localStorage, 'getItem').and.returnValue(null);
+
+        expect(service.getSetupsToCompare()).toEqual([]);
+    });
+
+    it('should return an empty comparison list when the stored value is null', () => {
+        spyOn(localStorage, 'getItem').and.returnValue('null');
+
+        expect(service.getSetupsToCompare()).toEqual([]);
+    });
+
+    it('should store setups selected for comparison', () => {
+        const setups = [{ id: 'setup-1', name: 'Race setup' }] as PublicSetup[];
+        spyOn(localStorage, 'setItem');
+
+        service.setSetupsToCompare(setups);
+
+        expect(localStorage.setItem).toHaveBeenCalledOnceWith(
+            'setupsToCompare',
+            JSON.stringify(setups),
+        );
     });
 });

@@ -3,8 +3,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { SetupCard } from './setup-card';
 import type { PublicSetup } from '../../interfaces/Setup';
+import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 describe('SetupCard', () => {
+    let dialog: jasmine.SpyObj<MatDialog>;
+    let setInput: jasmine.Spy;
+
     /**
      * Creates a new `PublicSetup` object with the specified parameters.
      * @param id The ID of the setup.
@@ -53,9 +57,10 @@ describe('SetupCard', () => {
     }
 
     beforeEach(async () => {
-        const dialog = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
+        dialog = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
+        setInput = jasmine.createSpy('setInput');
         dialog.open.and.returnValue({
-            componentRef: { setInput: jasmine.createSpy('setInput') },
+            componentRef: { setInput },
             afterClosed: () => of(true),
         } as never);
 
@@ -118,6 +123,58 @@ describe('SetupCard', () => {
         component.toggleFavoriteStatus();
         expect(component.favoriteSetups).toBe(favoriteSetups);
         expect(emit).toHaveBeenCalledOnceWith('setup-a');
+    });
+
+    it('confirms making a private setup public', () => {
+        const component = createComponent();
+        const emit = spyOn(component.toggleVisibility, 'emit');
+
+        component.toggleSetupVisibility();
+
+        expect(dialog.open).toHaveBeenCalledOnceWith(ConfirmDialog, {
+            panelClass: 'confirm-dialog-panel',
+        });
+        expect(setInput).toHaveBeenCalledWith('title', 'Change setup visibility');
+        expect(setInput).toHaveBeenCalledWith(
+            'description',
+            jasmine.stringContaining('change the visibility to public'),
+        );
+        expect(setInput).toHaveBeenCalledWith(
+            'description',
+            jasmine.stringContaining('visible to all users'),
+        );
+        expect(setInput).toHaveBeenCalledWith('cancelButtonTitle', 'Cancel');
+        expect(setInput).toHaveBeenCalledWith('confirmButtonTitle', 'Change');
+        expect(emit).toHaveBeenCalledOnceWith();
+    });
+
+    it('confirms making a public setup private', () => {
+        const component = createComponent();
+        component.setup.isPublic = true;
+
+        component.toggleSetupVisibility();
+
+        expect(setInput).toHaveBeenCalledWith(
+            'description',
+            jasmine.stringContaining('change the visibility to private'),
+        );
+        expect(setInput).toHaveBeenCalledWith(
+            'description',
+            jasmine.stringContaining('Other users will not be able to see this setup'),
+        );
+    });
+
+    it('does not emit destructive actions when dialogs are cancelled', () => {
+        dialog.open.and.returnValue({ afterClosed: () => of(false) } as never);
+        const component = createComponent();
+        const toggleVisibility = spyOn(component.toggleVisibility, 'emit');
+        const deleteSetup = spyOn(component.deleteAction, 'emit');
+
+        component.toggleSetupVisibility();
+        component.deleteSetup();
+
+        expect(toggleVisibility).not.toHaveBeenCalled();
+        expect(deleteSetup).not.toHaveBeenCalled();
     });
 
     it('adds and removes the setup from comparison', () => {
