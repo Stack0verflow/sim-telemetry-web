@@ -29,11 +29,10 @@ import {
 } from '../../shared/utilities/collection';
 import {
     ALL_FILTER_VALUE,
+    MOBILE_FILTER_BREAKPOINT,
     NOT_SPECIFIED_VALUE,
     getFilterOptions,
 } from '../../shared/utilities/filter';
-
-const MOBILE_FILTER_BREAKPOINT = '(max-width: 700px)';
 
 @Component({
     imports: [Card, CdkTrapFocus, FilterCard, MatButtonModule, MatIconModule],

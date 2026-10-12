@@ -39,6 +39,7 @@ export const routes: Routes = [
     },
     {
         path: 'my-setups',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/my-setups/my-setups').then((m) => m.MySetups),
     },
     {

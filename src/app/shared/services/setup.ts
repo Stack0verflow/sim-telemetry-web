@@ -28,6 +28,12 @@ export class Setup {
         });
     }
 
+    getOwnSetups(): Observable<PublicSetup[]> {
+        return this.http.get<PublicSetup[]>(`${this.baseUrl}/setups/me`, {
+            withCredentials: true,
+        });
+    }
+
     getOwnFavoriteSetups(): Observable<PublicSetup[]> {
         return this.http.get<PublicSetup[]>(`${this.baseUrl}/setups/me/favorites`, {
             withCredentials: true,

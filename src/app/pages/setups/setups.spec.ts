@@ -5,10 +5,12 @@ import type { Car, Game, Track } from '../../shared/interfaces/CommonData';
 import type { PublicSetup } from '../../shared/interfaces/Setup';
 import { Common } from '../../shared/services/common';
 import { Setup as SetupService } from '../../shared/services/setup';
-import { ALL_FILTER_VALUE, NOT_SPECIFIED_VALUE } from '../../shared/utilities/filter';
+import {
+    ALL_FILTER_VALUE,
+    MOBILE_FILTER_BREAKPOINT,
+    NOT_SPECIFIED_VALUE,
+} from '../../shared/utilities/filter';
 import { Setups } from './setups';
-
-const MOBILE_FILTER_BREAKPOINT = '(max-width: 700px)';
 
 const games: Game[] = [
     { id: 'game-a', name: 'Game Alpha', abbreviation: 'GA' },
@@ -104,7 +106,10 @@ describe('Setups', () => {
     let breakpointState: BehaviorSubject<BreakpointState>;
 
     beforeEach(async () => {
-        setupService = jasmine.createSpyObj<SetupService>('Setup', ['getAllPublicSetups']);
+        setupService = jasmine.createSpyObj<SetupService>('Setup', [
+            'getAllPublicSetups',
+            'getOwnFavoriteSetups',
+        ]);
         commonService = jasmine.createSpyObj<Common>('Common', [
             'getAllGames',
             'getAllTracks',
@@ -120,6 +125,7 @@ describe('Setups', () => {
         });
 
         setupService.getAllPublicSetups.and.returnValue(of(publicSetups));
+        setupService.getOwnFavoriteSetups.and.returnValue(of([]));
         commonService.getAllGames.and.returnValue(of(games));
         commonService.getAllTracks.and.returnValue(of(tracks));
         commonService.getAllCars.and.returnValue(of(cars));
