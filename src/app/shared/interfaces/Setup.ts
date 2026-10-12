@@ -52,6 +52,12 @@ export interface SetupVisibilityResponse {
     lastUpdatedAt: string;
 }
 
+export interface SetupFavoriteResponse {
+    id: string;
+    isFavorite: boolean;
+    createdAt: string;
+}
+
 export interface SetupDeleteResponse {
     results: {
         id: string;

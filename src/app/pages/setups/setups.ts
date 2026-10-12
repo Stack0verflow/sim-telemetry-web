@@ -8,6 +8,7 @@ import {
     HostListener,
     computed,
     inject,
+    linkedSignal,
     signal,
     viewChild,
 } from '@angular/core';
@@ -19,6 +20,7 @@ import { Card } from '../../shared/elements/card/card';
 import { FilterCard } from '../../shared/elements/filter-card/filter-card';
 import { Common } from '../../shared/services/common';
 import { Setup as SetupService } from '../../shared/services/setup';
+import { User } from '../../shared/services/user';
 import {
     gameAbbreviationsTransformedById,
     getConditionsIcon,
@@ -42,7 +44,10 @@ const MOBILE_FILTER_BREAKPOINT = '(max-width: 700px)';
 export class Setups {
     private readonly setupService = inject(SetupService);
     private readonly commonService = inject(Common);
+    private readonly userService = inject(User);
     private readonly breakpointObserver = inject(BreakpointObserver);
+
+    protected readonly user = this.userService.currentUser;
 
     protected readonly isLoading = signal(true);
     protected readonly hasLoadError = signal(false);
@@ -110,6 +115,16 @@ export class Setups {
         { initialValue: [] as SetupListItem[] },
     );
 
+    private readonly favoriteSetupIdsSource = toSignal(
+        this.setupService.getOwnFavoriteSetups().pipe(
+            map((setups) => setups.map(({ id }) => id)),
+            catchError(() => of([] as string[])),
+        ),
+        { initialValue: [] as string[] },
+    );
+
+    protected readonly favoriteSetups = linkedSignal(() => this.favoriteSetupIdsSource());
+
     protected readonly gameNames = computed(() =>
         getFilterOptions(this.publicSetups(), ({ gameName }) => gameName),
     );
@@ -125,6 +140,16 @@ export class Setups {
     protected readonly conditionNames = computed(() =>
         getFilterOptions(this.publicSetups(), ({ conditionsName }) => conditionsName),
     );
+
+    isSetupFavorite(setup: SetupListItem): boolean {
+        return this.favoriteSetups().includes(setup.id);
+    }
+
+    protected isOwnSetup(setup: SetupListItem): boolean {
+        const user = this.user();
+
+        return user !== null && setup.userId === user.id;
+    }
 
     /**
      * Filters the setups based on the selected game, track, car and conditions.

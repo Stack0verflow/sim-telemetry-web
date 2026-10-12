@@ -33,7 +33,7 @@ export class SetupCard {
 
     @Output() closeAction = new EventEmitter<void>();
     @Output() toggleVisibility = new EventEmitter<void>();
-    @Output() updateFavoriteSetups = new EventEmitter<string[]>();
+    @Output() updateFavoriteStatus = new EventEmitter<string>();
     @Output() updateCompareStatus = new EventEmitter<PublicSetup[]>();
     @Output() deleteAction = new EventEmitter<void>();
 
@@ -69,14 +69,7 @@ export class SetupCard {
     }
 
     toggleFavoriteStatus(): void {
-        const setupId = this.setup.id;
-        if (this.favoriteSetups.includes(setupId)) {
-            this.favoriteSetups = this.favoriteSetups.filter((s) => s !== setupId);
-        } else {
-            this.favoriteSetups.push(setupId);
-        }
-
-        this.updateFavoriteSetups.emit(this.favoriteSetups);
+        this.updateFavoriteStatus.emit(this.setup.id);
     }
 
     toggleSetupVisibility(): void {

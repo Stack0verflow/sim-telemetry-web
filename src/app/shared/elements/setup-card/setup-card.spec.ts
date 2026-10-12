@@ -1,17 +1,21 @@
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 import { SetupCard } from './setup-card';
-import { Setup } from '../../interfaces/Setup';
+import type { PublicSetup } from '../../interfaces/Setup';
 
 describe('SetupCard', () => {
     /**
-     * Creates a new `Setup` object with the specified parameters.
+     * Creates a new `PublicSetup` object with the specified parameters.
      * @param id The ID of the setup.
      * @param value The value for the setup's tyre pressure.
-     * @returns A new `Setup` object.
+     * @returns A new `PublicSetup` object.
      */
-    function makeSetup(id: string, value = 1): Setup {
+    function makeSetup(id: string, value = 1): PublicSetup {
         return {
             id,
             name: `Setup ${id}`,
+            username: 'Driver A',
             userId: 'driver-a',
             gameId: 'game-a',
             trackId: 'track-a',
@@ -40,13 +44,27 @@ describe('SetupCard', () => {
      * @returns A new `SetupCard` component instance.
      */
     function createComponent(): SetupCard {
-        const component = new SetupCard();
-        component.setup = makeSetup('a');
+        const component = TestBed.createComponent(SetupCard).componentInstance;
+        component.setup = makeSetup('setup-a');
         component.favoriteSetups = [];
         component.setupsToCompare = [];
 
         return component;
     }
+
+    beforeEach(async () => {
+        const dialog = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
+        dialog.open.and.returnValue({
+            componentRef: { setInput: jasmine.createSpy('setInput') },
+            afterClosed: () => of(true),
+        } as never);
+
+        TestBed.configureTestingModule({
+            imports: [SetupCard],
+        });
+        TestBed.overrideProvider(MatDialog, { useValue: dialog });
+        await TestBed.compileComponents();
+    });
 
     it('emits close and delete actions', () => {
         const component = createComponent();
@@ -91,18 +109,15 @@ describe('SetupCard', () => {
         expect(component.isSetupSelectedToCompare()).toBeTrue();
     });
 
-    it('adds and removes the setup from favorites', () => {
+    it('requests a favorite status update without mutating the favorites input', () => {
         const component = createComponent();
+        const favoriteSetups = component.favoriteSetups;
 
-        const emit = spyOn(component.updateFavoriteSetups, 'emit');
-
-        component.toggleFavoriteStatus();
-        expect(component.favoriteSetups).toEqual(['a']);
-        expect(emit).toHaveBeenCalledWith(['a']);
+        const emit = spyOn(component.updateFavoriteStatus, 'emit');
 
         component.toggleFavoriteStatus();
-        expect(component.favoriteSetups).toEqual([]);
-        expect(emit).toHaveBeenCalledWith([]);
+        expect(component.favoriteSetups).toBe(favoriteSetups);
+        expect(emit).toHaveBeenCalledOnceWith('setup-a');
     });
 
     it('adds and removes the setup from comparison', () => {
@@ -121,7 +136,7 @@ describe('SetupCard', () => {
 
     it('emits an oversized comparison without changing a full selection', () => {
         const component = createComponent();
-        const existing = [makeSetup('b'), makeSetup('c'), makeSetup('d')];
+        const existing = [makeSetup('setup-b'), makeSetup('setup-c'), makeSetup('setup-d')];
         component.setupsToCompare = existing;
 
         const emit = spyOn(component.updateCompareStatus, 'emit');
@@ -134,7 +149,7 @@ describe('SetupCard', () => {
 
     it('detects differing comparison values only when enabled', () => {
         const component = createComponent();
-        component.setupsToCompare = [makeSetup('a', 1), makeSetup('b', 2)];
+        component.setupsToCompare = [makeSetup('setup-a', 1), makeSetup('setup-b', 2)];
 
         expect(component.isValueDifferent('pressure')).toBeFalse();
 

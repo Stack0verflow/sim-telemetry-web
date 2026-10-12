@@ -99,9 +99,17 @@
                             [attr.href]="'/setup/' + setup.id"
                             [attr.aria-label]="'View setup ' + setup.name"
                         >
-                            <app-card customClassList="setup-metadata-card margin-0">
+                            <app-card customClassList="setup-metadata-card margin-0" cardHeaderCustomClassList="flex-row space-between">
                                 <ng-container card-header>
                                     <h2 class="setup-name font-main text-no-margin">{{ setup.name }}</h2>
+                                    <div class="header-icons">
+                                        @if (isSetupFavorite(setup)) {
+                                            <mat-icon class="icon-red" title="Favorite">favorite</mat-icon>
+                                        }
+                                        @if (isOwnSetup(setup)) {
+                                            <mat-icon class="icon-yellow" title="Own setup">verified</mat-icon>
+                                        }
+                                    </div>
                                 </ng-container>
 
                                 <dl class="setup-metadata">

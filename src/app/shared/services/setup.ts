@@ -6,6 +6,7 @@ import type {
     PublicSetup,
     SetupVisibilityResponse,
     SetupDeleteResponse,
+    SetupFavoriteResponse,
 } from '../interfaces/Setup';
 
 @Service()
@@ -27,6 +28,12 @@ export class Setup {
         });
     }
 
+    getOwnFavoriteSetups(): Observable<PublicSetup[]> {
+        return this.http.get<PublicSetup[]>(`${this.baseUrl}/setups/me/favorites`, {
+            withCredentials: true,
+        });
+    }
+
     updateSetupVisibility(
         setupId: string,
         isCurrentlyPublic: boolean,
@@ -34,6 +41,21 @@ export class Setup {
         return this.http.patch<SetupVisibilityResponse>(
             `${this.baseUrl}/setups/${setupId}/visibility`,
             { isPublic: !isCurrentlyPublic },
+            { withCredentials: true },
+        );
+    }
+
+    favoriteSetup(setupId: string): Observable<SetupFavoriteResponse> {
+        return this.http.put<SetupFavoriteResponse>(
+            `${this.baseUrl}/setups/${setupId}/favorite`,
+            {},
+            { withCredentials: true },
+        );
+    }
+
+    unfavoriteSetup(setupId: string): Observable<SetupFavoriteResponse> {
+        return this.http.delete<SetupFavoriteResponse>(
+            `${this.baseUrl}/setups/${setupId}/favorite`,
             { withCredentials: true },
         );
     }

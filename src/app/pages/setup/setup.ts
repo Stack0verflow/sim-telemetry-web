@@ -52,6 +52,16 @@ export class Setup {
 
     protected setupsToCompare = signal<PublicSetup[]>(this.commonService.getSetupsToCompare());
 
+    private readonly favoriteSetupIdsSource = toSignal(
+        this.setupService.getOwnFavoriteSetups().pipe(
+            map((setups) => setups.map(({ id }) => id)),
+            catchError(() => of([] as string[])),
+        ),
+        { initialValue: [] as string[] },
+    );
+
+    protected readonly favoriteSetups = linkedSignal(() => this.favoriteSetupIdsSource());
+
     private readonly stateSource: Observable<SetupPageState> = this.route.paramMap.pipe(
         map((params) => params.get('id')),
         distinctUntilChanged(),
@@ -116,6 +126,13 @@ export class Setup {
         return state.status === 'loaded' ? state.setup : null;
     });
 
+    protected readonly isSetupFavorite = computed(() => {
+        const setup = this.setup();
+        const favoriteSetups = this.favoriteSetups();
+
+        return setup !== null && favoriteSetups.includes(setup.id);
+    });
+
     protected readonly isOwnSetup = computed(() => {
         const setup = this.setup();
         const user = this.user();
@@ -158,9 +175,29 @@ export class Setup {
         }
     }
 
-    updateFavoriteSetups(setupIds: string[]): void {
-        //TODO: implement
-        console.log(setupIds);
+    updateFavoriteSetups(setupId: string): void {
+        const setup = this.setup();
+        if (!setup || setupId !== setup.id) {
+            return;
+        }
+
+        const isSetupCurrentlyFavorite = this.favoriteSetups().includes(setupId);
+
+        const request$ = isSetupCurrentlyFavorite
+            ? this.setupService.unfavoriteSetup(setup.id)
+            : this.setupService.favoriteSetup(setup.id);
+
+        request$.subscribe({
+            next: (response) => {
+                this.favoriteSetups.update((ids) => {
+                    const remainingIds = ids.filter((id) => id !== response.id);
+                    return response.isFavorite ? [...remainingIds, response.id] : remainingIds;
+                });
+            },
+            error: () => {
+                this.commonService.openSnackBar('Failed to update favorite status', 'error');
+            },
+        });
     }
 
     updateSetupsToCompare(setups: PublicSetup[]): void {

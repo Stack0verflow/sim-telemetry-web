@@ -25,9 +25,17 @@
     } @else if (setup(); as setup) {
         <div class="setup-layout">
             <aside class="metadata-column" aria-labelledby="setup-metadata-title">
-                <app-card customClassList="setup-detail-metadata-card">
+                <app-card customClassList="setup-detail-metadata-card" cardHeaderCustomClassList="flex-row space-between">
                     <ng-container card-header>
                         <h2 id="setup-metadata-title" class="font-h2 text-no-margin">{{ setup.name }}</h2>
+                        <div class="header-icons">
+                        @if (isSetupFavorite()) {
+                            <mat-icon class="icon-red" title="Favorite">favorite</mat-icon>
+                        }
+                        @if (isOwnSetup()) {
+                            <mat-icon class="icon-yellow" title="Own setup">verified</mat-icon>
+                        }
+                    </div>
                     </ng-container>
 
                     <dl class="setup-metadata">
@@ -82,6 +90,7 @@
             <section class="setup-configuration" aria-label="Setup configuration">
                 <app-setup-card
                     [setup]="setup"
+                    [favoriteSetups]="favoriteSetups()"
                     [setupsToCompare]="setupsToCompare()"
                     [gameName]="setup.gameName"
                     [trackName]="setup.trackName"
@@ -90,7 +99,7 @@
                     [isOwnSetup]="isOwnSetup()"
                     [showTags]="false"
                     (toggleVisibility)="toggleSetupVisibility()"
-                    (updateFavoriteSetups)="updateFavoriteSetups($event)"
+                    (updateFavoriteStatus)="updateFavoriteSetups($event)"
                     (updateCompareStatus)="updateSetupsToCompare($event)"
                     (deleteAction)="deleteSetup()"
                 />

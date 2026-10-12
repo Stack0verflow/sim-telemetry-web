@@ -73,6 +73,19 @@
         top: 0;
         min-width: 0;
 
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            .icon-red {
+                color: style-definitions.$red;
+            }
+            .icon-yellow {
+                color: style-definitions.$yellow;
+            }
+        }
+
         .setup-metadata {
             display: grid;
             margin: 22px 0 0;
