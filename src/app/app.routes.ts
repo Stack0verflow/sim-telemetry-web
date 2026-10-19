@@ -35,6 +35,7 @@ export const routes: Routes = [
     },
     {
         path: 'my-sessions',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/my-sessions/my-sessions').then((m) => m.MySessions),
     },
     {
