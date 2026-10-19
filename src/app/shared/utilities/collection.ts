@@ -1,4 +1,5 @@
 import type { Game, Track } from '../interfaces/CommonData';
+import { NOT_SPECIFIED_VALUE } from './filter';
 
 interface NamedItem {
     id: string;
@@ -29,3 +30,6 @@ export const trackCountriesTransformedById = <T extends Track>(
 export const getConditionsIcon = (condition: string) => {
     return condition === 'dry' ? 'sunny' : condition === 'wet' ? 'thunderstorm' : 'question_mark';
 };
+
+export const capitalizeFirstCharacter = (value: string): string =>
+    value ? value.charAt(0).toUpperCase() + value.slice(1) : NOT_SPECIFIED_VALUE;

@@ -1,4 +1,4 @@
-import { formatTimestamp, getTimestamp } from './time';
+import { formatDuration, formatTimestamp, getTimestamp } from './time';
 
 describe('time utilities', () => {
     it('parses valid timestamps and assigns invalid values a negative infinity timestamp', () => {
@@ -20,5 +20,21 @@ describe('time utilities', () => {
 
     it('returns a readable fallback for invalid timestamps', () => {
         expect(formatTimestamp('not-a-date')).toBe('Unknown');
+    });
+
+    it('formats millisecond durations as zero-padded hours, minutes and seconds', () => {
+        expect(formatDuration(754000)).toBe('00:12:34');
+        expect(formatDuration(0)).toBe('00:00:00');
+        expect(formatDuration(100 * 60 * 60 * 1000 + 5000)).toBe('100:00:05');
+    });
+
+    it('floors sub-second duration values', () => {
+        expect(formatDuration(1999)).toBe('00:00:01');
+    });
+
+    it('returns a readable fallback for invalid durations', () => {
+        expect(formatDuration(-1)).toBe('Unknown');
+        expect(formatDuration(Number.NaN)).toBe('Unknown');
+        expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('Unknown');
     });
 });

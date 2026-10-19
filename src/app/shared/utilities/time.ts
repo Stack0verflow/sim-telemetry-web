@@ -12,3 +12,16 @@ export const formatTimestamp = (value: string): string => {
     const timestamp = getTimestamp(value);
     return timestamp === Number.NEGATIVE_INFINITY ? 'Unknown' : dateTimeFormatter.format(timestamp);
 };
+
+export const formatDuration = (milliseconds: number): string => {
+    if (!Number.isFinite(milliseconds) || milliseconds < 0) {
+        return 'Unknown';
+    }
+
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return [hours, minutes, seconds].map((value) => value.toString().padStart(2, '0')).join(':');
+};
