@@ -23,12 +23,12 @@
                                 class="visibility-icon-current"
                                 [class.public]="setup.isPublic"
                                 fontSet="material-icons-outlined"
-                            >{{ setup.isPublic ? 'lock_open' : 'lock' }}</mat-icon>
+                            >{{ setup.isPublic ? 'public' : 'lock' }}</mat-icon>
                             <mat-icon
                                 class="visibility-icon-action"
                                 fontSet="material-icons-outlined"
                                 aria-hidden="true"
-                            >{{ setup.isPublic ? 'lock' : 'lock_open' }}</mat-icon>
+                            >{{ setup.isPublic ? 'public_off' : 'lock_open' }}</mat-icon>
                         </button>
                     }
                     <button

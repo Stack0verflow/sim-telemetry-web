@@ -80,7 +80,7 @@
             </section>
         } @else {
             <div class="results-heading flex-row align-center space-between">
-                <h2 class="font-h2 text-no-margin">Your setups</h2>
+                <h2 class="font-h2 text-no-margin">Setup list</h2>
                 <span class="result-count font-label text-secondary">
                     {{ filteredSetups().length }} of {{ ownSetups().length }} setups
                 </span>
@@ -148,7 +148,7 @@
                                                 class="visibility-icon"
                                                 [class.public]="setup.isPublic"
                                                 fontSet="material-icons-outlined"
-                                            >{{ setup.isPublic ? 'lock_open' : 'lock' }}</mat-icon>
+                                            >{{ setup.isPublic ? 'public' : 'lock' }}</mat-icon>
                                             {{ setup.isPublic ? 'Public' : 'Private' }}
                                         </dd>
                                     </div>
