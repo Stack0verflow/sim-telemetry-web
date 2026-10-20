@@ -236,6 +236,13 @@ describe('Setup', () => {
 
         expect(component['isSetupFavorite']()).toBeTrue();
         expect(component['isOwnSetup']()).toBeTrue();
+        fixture.detectChanges();
+        expect(
+            (fixture.nativeElement as HTMLElement)
+                .querySelector('.setup-owner')
+                ?.textContent?.replace(/\s+/g, ' ')
+                .trim(),
+        ).toBe('Driver A (You)');
     });
 
     it('toggles visibility and applies the returned state', () => {

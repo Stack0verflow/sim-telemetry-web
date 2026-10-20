@@ -41,9 +41,9 @@
                     <dl class="setup-metadata">
                         <div class="grid-7-cols">
                             <dt class="grid-col-2 font-label text-secondary">Shared by</dt>
-                            <dd class="grid-col-5 font-small">
+                            <dd class="setup-owner grid-col-5 font-small">
                                 <img [src]="'/profile-default.png'" alt="{{ setup.username }} icon" width="24">
-                                {{ setup.username }}
+                                {{ setup.username }}{{ isOwnSetup() ? ' (You)' : '' }}
                             </dd>
                         </div>
                         <div class="grid-7-cols">

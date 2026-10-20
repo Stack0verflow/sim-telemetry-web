@@ -1,10 +1,13 @@
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import type { Car, Game, Track } from '../../shared/interfaces/CommonData';
 import type { PublicSetup } from '../../shared/interfaces/Setup';
+import type { User as UserModel } from '../../shared/interfaces/User';
 import { Common } from '../../shared/services/common';
 import { Setup as SetupService } from '../../shared/services/setup';
+import { User } from '../../shared/services/user';
 import {
     ALL_FILTER_VALUE,
     MOBILE_FILTER_BREAKPOINT,
@@ -104,6 +107,7 @@ describe('Setups', () => {
     let commonService: jasmine.SpyObj<Common>;
     let breakpointObserver: jasmine.SpyObj<BreakpointObserver>;
     let breakpointState: BehaviorSubject<BreakpointState>;
+    let currentUser: ReturnType<typeof signal<UserModel | null>>;
 
     beforeEach(async () => {
         setupService = jasmine.createSpyObj<SetupService>('Setup', [
@@ -123,6 +127,7 @@ describe('Setups', () => {
             matches: false,
             breakpoints: { [MOBILE_FILTER_BREAKPOINT]: false },
         });
+        currentUser = signal<UserModel | null>(null);
 
         setupService.getAllPublicSetups.and.returnValue(of(publicSetups));
         setupService.getOwnFavoriteSetups.and.returnValue(of([]));
@@ -137,6 +142,7 @@ describe('Setups', () => {
             providers: [
                 { provide: SetupService, useValue: setupService },
                 { provide: Common, useValue: commonService },
+                { provide: User, useValue: { currentUser } },
                 { provide: BreakpointObserver, useValue: breakpointObserver },
             ],
         }).compileComponents();
@@ -205,6 +211,24 @@ describe('Setups', () => {
         expect(component['trackNames']()).toEqual(['Track Alpha', 'Track Beta', 'Unknown track']);
         expect(component['carNames']()).toEqual(['Car Alpha', NOT_SPECIFIED_VALUE, 'Unknown car']);
         expect(component['conditionNames']()).toEqual(['dry', NOT_SPECIFIED_VALUE, 'wet']);
+    });
+
+    it('marks only setups owned by the current user', () => {
+        currentUser.set({
+            id: 'user-a',
+            username: 'driver-a',
+            email: 'driver-a@example.com',
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:00:00.000Z',
+        });
+        createComponent();
+
+        const ownerNames = Array.from(
+            (fixture.nativeElement as HTMLElement).querySelectorAll('.setup-owner'),
+            (element) => element.textContent?.replace(/\s+/g, ' ').trim(),
+        );
+
+        expect(ownerNames).toEqual(['driver-b', 'driver-a (You)', 'driver-c']);
     });
 
     it('combines filters and restores all results when filters are reset', () => {
