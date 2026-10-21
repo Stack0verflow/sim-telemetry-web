@@ -1,0 +1,153 @@
+@use '../../../utilities/style-definitions.scss';
+
+:host {
+    display: block;
+}
+
+.session-page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+.page-header {
+    padding: clamp(30px, 5vw, 70px) 0 clamp(10px, 2vw, 20px);
+
+    h1, p {
+        margin-top: 0;
+    }
+
+    h1 {
+        margin-bottom: 18px;
+        line-height: 1;
+    }
+
+    .page-description {
+        max-width: 800px;
+        margin-bottom: 0;
+        line-height: 1.5;
+    }
+}
+
+.session-layout {
+    padding-bottom: style-definitions.$main-component-padding;
+}
+
+.metadata-column {
+    min-width: 0;
+    background-color: style-definitions.$theme-level-1;
+
+    .metadata-heading,
+    .header-icons,
+    dd {
+        display: flex;
+        align-items: center;
+    }
+
+    .metadata-heading {
+        min-width: 0;
+        gap: 10px;
+
+        h2 {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .header-icons {
+        flex: 0 0 auto;
+        gap: 10px;
+
+        .icon-yellow {
+            color: style-definitions.$yellow;
+        }
+    }
+
+    .visibility-icon.public {
+        color: style-definitions.$green;
+    }
+}
+
+.session-metadata {
+    gap: 0 20px;
+
+    > div {
+        min-width: 0;
+        padding: 12px 0;
+        border-top: 1px solid style-definitions.$theme-level-4;
+    }
+
+    dt, dd {
+        margin: 0;
+        line-height: 1.35;
+    }
+
+    dd {
+        min-width: 0;
+        margin-top: 6px;
+        flex-wrap: wrap;
+        gap: 6px;
+        overflow-wrap: anywhere;
+
+        mat-icon {
+            flex: 0 0 auto;
+        }
+
+        .analysis-date {
+            width: 100%;
+        }
+    }
+}
+
+.session-analysis {
+    min-width: 0;
+    margin-top: style-definitions.$small-card-padding;
+}
+
+.status-card {
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+    background-color: style-definitions.$theme-level-2;
+
+    h2, p {
+        margin-top: 0;
+    }
+
+    p {
+        line-height: 1.4;
+    }
+
+    .status-action {
+        display: inline-flex;
+        min-height: style-definitions.$button-base-height;
+        margin-top: 10px;
+        padding: 0 18px;
+        border-radius: style-definitions.$standard-border-radius;
+        align-items: center;
+        justify-content: center;
+        color: style-definitions.$text-on-accent-color;
+        background-color: style-definitions.$main-color;
+        text-decoration: none;
+
+        &:hover {
+            background-color: style-definitions.$main-color-hover;
+        }
+
+        &:focus-visible {
+            outline: 3px solid style-definitions.$main-color;
+            outline-offset: 4px;
+        }
+    }
+}
+
+.status-card-error {
+    border-color: color-mix(in srgb, #{style-definitions.$red} 55%, transparent);
+}
+
+/* media queries */
+@media (max-width: 700px) {
+    .page-header {
+        padding-top: 20px;
+        text-align: center;
+    }
+}

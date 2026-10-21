@@ -52,6 +52,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/releases/releases').then((m) => m.Releases),
     },
     {
+        path: 'session/:id',
+        loadComponent: () => import('./pages/session/session').then((m) => m.Session),
+    },
+    {
         path: 'setup/:id',
         loadComponent: () => import('./pages/setup/setup').then((m) => m.Setup),
     },

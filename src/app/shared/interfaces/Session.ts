@@ -40,6 +40,12 @@ export interface SessionListItem extends SessionWithLaps {
     endedAtLabel: string;
 }
 
+export interface SessionDetails extends SessionListItem {
+    startedAtLabel: string;
+    analysisGeneratedAtLabel: string | null;
+    averageTemperatureLabel: string;
+}
+
 export interface SessionLap {
     id: string;
     lapNumber: number;
