@@ -1,4 +1,4 @@
-import { formatDuration, formatTimestamp, getTimestamp } from './time';
+import { formatDuration, formatLapTime, formatTimestamp, getTimestamp } from './time';
 
 describe('time utilities', () => {
     it('parses valid timestamps and assigns invalid values a negative infinity timestamp', () => {
@@ -36,5 +36,22 @@ describe('time utilities', () => {
         expect(formatDuration(-1)).toBe('Unknown');
         expect(formatDuration(Number.NaN)).toBe('Unknown');
         expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('Unknown');
+    });
+
+    it('formats lap and sector times with millisecond precision', () => {
+        expect(formatLapTime(95312)).toBe('1:35.312');
+        expect(formatLapTime(24830)).toBe('24.830');
+        expect(formatLapTime(0)).toBe('0.000');
+    });
+
+    it('rounds lap times and carries the result into the next minute', () => {
+        expect(formatLapTime(95312.4)).toBe('1:35.312');
+        expect(formatLapTime(59999.6)).toBe('1:00.000');
+    });
+
+    it('returns a hyphen for invalid lap times', () => {
+        expect(formatLapTime(-1)).toBe('-');
+        expect(formatLapTime(Number.NaN)).toBe('-');
+        expect(formatLapTime(Number.POSITIVE_INFINITY)).toBe('-');
     });
 });

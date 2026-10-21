@@ -25,3 +25,18 @@ export const formatDuration = (milliseconds: number): string => {
 
     return [hours, minutes, seconds].map((value) => value.toString().padStart(2, '0')).join(':');
 };
+
+export const formatLapTime = (milliseconds: number): string => {
+    if (!Number.isFinite(milliseconds) || milliseconds < 0) {
+        return '-';
+    }
+
+    const roundedMilliseconds = Math.round(milliseconds);
+    const minutes = Math.floor(roundedMilliseconds / 60000);
+    const seconds = Math.floor((roundedMilliseconds % 60000) / 1000);
+    const remainder = roundedMilliseconds % 1000;
+    const secondsLabel = seconds.toString().padStart(minutes > 0 ? 2 : 1, '0');
+    const timeLabel = `${secondsLabel}.${remainder.toString().padStart(3, '0')}`;
+
+    return minutes > 0 ? `${minutes}:${timeLabel}` : timeLabel;
+};
