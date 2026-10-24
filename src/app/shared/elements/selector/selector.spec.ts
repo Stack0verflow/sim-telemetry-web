@@ -47,6 +47,22 @@ describe('Selector', () => {
         expect(component.isOpen).toBeFalse();
     });
 
+    it('does not open or emit while disabled', () => {
+        const emit = spyOn(component.selectedChange, 'emit');
+        component.isOpen = true;
+        component.disabled = true;
+
+        component.toggleDropdown();
+        component.selectOption('Beta');
+        fixture.detectChanges();
+
+        expect(component.isOpen).toBeFalse();
+        expect(component.selectedOption).toBeNull();
+        expect(emit).not.toHaveBeenCalled();
+        expect(host.querySelector('.selector-header')?.getAttribute('aria-disabled')).toBe('true');
+        expect(host.querySelector('.selector-header')?.getAttribute('tabindex')).toBe('-1');
+    });
+
     it('adds a placeholder only when configured', () => {
         expect(component.getOptions()).toEqual(['Alpha', 'Beta']);
 

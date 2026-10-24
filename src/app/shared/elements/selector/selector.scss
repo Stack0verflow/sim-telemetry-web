@@ -16,6 +16,16 @@
         align-items: center;
         cursor: pointer;
 
+        &.disabled {
+            color: style-definitions.$text-secondary-color;
+            cursor: not-allowed;
+            opacity: 0.65;
+
+            &:hover {
+                background: style-definitions.$theme-level-3;
+            }
+        }
+
         &:hover {
             background: style-definitions.$theme-level-5;
         }

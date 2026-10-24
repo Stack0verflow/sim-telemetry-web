@@ -5,12 +5,15 @@
     <div
         class="selector-header"
         role="button"
-        tabindex="0"
+        [attr.tabindex]="disabled ? -1 : 0"
         aria-haspopup="listbox"
+        [attr.aria-disabled]="disabled"
         [attr.aria-expanded]="isOpen"
+        [class.disabled]="disabled"
         (click)="toggleDropdown()"
         (keydown.enter)="toggleDropdown()"
-        (keydown.space)="toggleDropdown(); $event.preventDefault()">
+        (keydown.space)="toggleDropdown(); $event.preventDefault()"
+    >
         <span class="font-label text-bold">{{ (selectedOption || placeholder) | capitalize }}</span>
         @if (isOpen) {
             <mat-icon>keyboard_arrow_up</mat-icon>
@@ -30,7 +33,8 @@
                     [class.selected]="option === selectedOption"
                     (click)="selectOption(option)"
                     (keydown.enter)="selectOption(option)"
-                    (keydown.space)="selectOption(option); $event.preventDefault()">
+                    (keydown.space)="selectOption(option); $event.preventDefault()"
+                >
                     <span class="font-label">{{ option | capitalize }}</span>
                     @if (option === selectedOption) {
                         <mat-icon>check</mat-icon>

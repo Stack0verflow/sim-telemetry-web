@@ -23,12 +23,23 @@ export class Selector {
     @Input() selectedOption: string | null = null;
     @Input() placeholder?: string;
     @Input() labelText?: string;
+    @Input()
+    set disabled(value: boolean) {
+        this.disabledState = value;
+        if (value) {
+            this.isOpen = false;
+        }
+    }
+    get disabled(): boolean {
+        return this.disabledState;
+    }
 
     @Output() selectedChange = new EventEmitter<string>();
 
     isOpen = false;
 
     private readonly elementRef = inject(ElementRef<HTMLElement>);
+    private disabledState = false;
 
     @HostListener('document:click', ['$event'])
     closeDropdownOnOutsideClick(event: MouseEvent): void {
@@ -42,6 +53,10 @@ export class Selector {
     }
 
     toggleDropdown() {
+        if (this.disabled) {
+            return;
+        }
+
         this.isOpen = !this.isOpen;
     }
 
@@ -50,6 +65,10 @@ export class Selector {
     }
 
     selectOption(option: string) {
+        if (this.disabled) {
+            return;
+        }
+
         this.selectedOption = option;
 
         // if dataObjects is provided, emit the id of the selected object, otherwise emit the selected option string
