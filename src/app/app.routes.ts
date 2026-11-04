@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authenticationGuard } from './shared/guards/authentication';
+import { authenticationGuard, landingRedirect } from './shared/guards/authentication';
 
 export const routes: Routes = [
     {
@@ -13,6 +13,7 @@ export const routes: Routes = [
     },
     {
         path: 'dashboard',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
     },
     {
@@ -85,7 +86,7 @@ export const routes: Routes = [
     },
     {
         path: '',
-        redirectTo: '/home',
+        redirectTo: landingRedirect,
         pathMatch: 'full',
     },
     {

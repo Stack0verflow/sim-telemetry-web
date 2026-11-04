@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanMatchFn, Router } from '@angular/router';
+import { CanMatchFn, RedirectFunction, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { User } from '../services/user';
 
@@ -21,4 +21,13 @@ export const authenticationGuard = (requiredState: RequiredAuthenticationState):
             }),
         );
     };
+};
+
+export const landingRedirect: RedirectFunction = () => {
+    const userService = inject(User);
+    const router = inject(Router);
+
+    return userService
+        .me()
+        .pipe(map((user) => router.createUrlTree([user ? '/dashboard' : '/home'])));
 };
