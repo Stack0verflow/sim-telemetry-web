@@ -379,7 +379,7 @@ nav {
 }
 
 /* Grid styles (Desktop) */
-@for $i from 1 through 8 {
+@for $i from 1 through 10 {
     .grid-#{$i}-cols {
         display: grid;
         grid-template-columns: repeat($i, 1fr);
@@ -392,7 +392,7 @@ nav {
 }
 
 /* Grid column styles (Desktop) */
-@for $i from 1 through 8 {
+@for $i from 1 through 10 {
     .grid-col-#{$i} {
         grid-column: span $i;
     }
@@ -400,6 +400,12 @@ nav {
 
 /* Grid styles (laptop L) */
 @media (max-width: 1440px) {
+    .grid-10-cols, .grid-9-cols {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .grid-8-cols, .grid-7-cols {
+        grid-template-columns: repeat(4, 1fr);
+    }
     .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(3, 1fr);
     }
@@ -415,7 +421,12 @@ nav {
 
 /* Grid column styles (Laptop L) */
 @media (max-width: 1440px) {
-    .grid-col-8, .grid-col-7, .grid-col-6, .grid-col-5 {
+    .grid-col-10,
+    .grid-col-9,
+    .grid-col-8,
+    .grid-col-7,
+    .grid-col-6,
+    .grid-col-5 {
         grid-column: span 4;
     }
 
@@ -426,6 +437,9 @@ nav {
 
 /* Grid styles (laptop) */
 @media (max-width: 1024px) {
+    .grid-col-10, .grid-col-9 {
+        grid-template-columns: repeat(3, 1fr);
+    }
     .grid-col-8, .grid-col-7, .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(2, 1fr);
     }
