@@ -1,1 +1,579 @@
-<p>dashboard works!</p>
+<article class="dashboard-page text-main">
+    @if (pageState().status === 'loading') {
+        <section class="status-card" aria-live="polite">
+            <h1 class="font-h2">Loading your dashboard</h1>
+            <p class="font-small text-secondary">Collecting your synchronized activity...</p>
+        </section>
+    } @else if (pageState().status === 'error') {
+        <section class="status-card status-card-error" role="alert">
+            <h1 class="font-h2">Dashboard could not be loaded</h1>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+        </section>
+    } @else {
+        @if (dashboardData(); as data) {
+            <header class="dashboard-header">
+                <h1 class="font-xl">Welcome back, {{ username() }}!</h1>
+            </header>
+
+            <section class="next-actions" aria-labelledby="next-actions-title">
+                <header class="section-heading">
+                    <h2 id="next-actions-title" class="font-h2 text-no-margin">Next actions</h2>
+                </header>
+
+                <div
+                    class="next-action-grid grid-3-cols"
+                    [class.two-actions]="data.latestSession === null"
+                >
+                    @if (data.latestSession; as latestSession) {
+                        <article class="next-action-card latest-session-action">
+                            <header class="action-card-header">
+                                <span class="action-icon" aria-hidden="true">
+                                    <mat-icon fontSet="material-icons-outlined">flag</mat-icon>
+                                </span>
+                                <h3 class="font-main text-no-margin">Latest session</h3>
+                            </header>
+
+                            <p class="action-context font-small text-secondary">
+                                {{ latestSession.gameName }} | {{ latestSession.carName }} |
+                                {{ latestSession.trackDisplayName }}
+                            </p>
+
+                            <dl class="session-action-details grid-3-cols">
+                                <div>
+                                    <dt class="font-label text-secondary">Best lap</dt>
+                                    <dd class="font-main text-bold text-accent">
+                                        {{ latestSession.bestLapTimeLabel }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Laps</dt>
+                                    <dd class="font-main">
+                                        {{ latestSession.lapCount }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-label text-secondary">Ended</dt>
+                                    <dd class="font-small">
+                                        <time [attr.datetime]="latestSession.endedAt">
+                                            {{ latestSession.endedAt | timeAgo }}
+                                        </time>
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="action-button"
+                                (click)="viewLatestSession()"
+                            >
+                                Review session
+                                <mat-icon>arrow_forward</mat-icon>
+                            </button>
+                        </article>
+                    } @else {
+                        <article class="next-action-card session-onboarding-action">
+                            <header class="action-card-header">
+                                <span class="action-icon" aria-hidden="true">
+                                    <mat-icon fontSet="material-icons-outlined">flag</mat-icon>
+                                </span>
+                                <h3 class="font-h3 text-no-margin">Record your first session</h3>
+                            </header>
+
+                            <ol class="onboarding-steps font-small text-secondary">
+                                <li>Download or open the Sim Telemetry desktop application.</li>
+                                <li>Enable cloud synchronization and complete a session.</li>
+                            </ol>
+
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="action-button"
+                                (click)="viewSessionOnboarding()"
+                            >
+                                <mat-icon>arrow_forward</mat-icon>
+                                Download desktop app
+                            </button>
+                        </article>
+                    }
+
+                    <article class="next-action-card comparison-action">
+                        <header class="action-card-header">
+                            <span class="action-icon" aria-hidden="true">
+                                <mat-icon fontSet="material-icons-outlined">balance</mat-icon>
+                            </span>
+                            @if (data.comparisonSetups.length >= 2) {
+                                <h3 class="font-h3 text-no-margin">Continue setup comparison</h3>
+                            } @else {
+                                <h3 class="font-h3 text-no-margin">Add setups to compare</h3>
+                            }
+                        </header>
+
+                        @if (data.comparisonSetups.length > 0) {
+                            <p class="selection-count font-small text-secondary">
+                                {{ data.comparisonSetups.length }} of 3 setups selected
+                            </p>
+                            <ul class="selected-setup-list font-small">
+                                @for (setup of data.comparisonSetups; track setup.id) {
+                                    <li>{{ setup.name }}</li>
+                                }
+                            </ul>
+                        } @else {
+                            <p class="action-description font-small text-secondary">
+                                Select two or three setups to compare them side by side.
+                            </p>
+                        }
+
+                        <button
+                            mat-flat-button
+                            type="button"
+                            class="action-button"
+                            (click)="continueComparison()"
+                        >
+                            <mat-icon>arrow_forward</mat-icon>
+                            @if (data.comparisonSetups.length >= 2) {
+                                Continue comparison
+                            } @else if (data.comparisonSetups.length === 1) {
+                                Choose another setup
+                            } @else {
+                                Browse setups
+                            }
+                        </button>
+                    </article>
+
+                    @if (data.latestSession; as latestSession) {
+                        <article class="next-action-card leaderboard-action">
+                            <header class="action-card-header">
+                                <span class="action-icon" aria-hidden="true">
+                                    <mat-icon fontSet="material-icons-outlined"
+                                        >leaderboard</mat-icon
+                                    >
+                                </span>
+                                <h3 class="font-h3 text-no-margin">Latest session's leaderboard</h3>
+                            </header>
+
+                            @if (data.latestSessionLeaderboard; as leaderboard) {
+                                <p class="action-context font-small text-secondary">
+                                    {{ leaderboard.gameName }} |
+                                    {{ leaderboard.carClass || latestSession.carName }} |
+                                    {{ leaderboard.trackDisplayName }} |
+                                    <span class="text-capitalize">
+                                        {{ leaderboard.conditions }} conditions
+                                    </span>
+                                </p>
+                                <p class="action-description font-small text-secondary">
+                                    @if (leaderboard.queryParams) {
+                                        See how the community performed in the same category.
+                                    } @else {
+                                        This exact category is not ranked yet. Explore the available
+                                        leaderboards instead.
+                                    }
+                                </p>
+                            } @else {
+                                <p class="action-context font-small text-secondary">
+                                    {{ latestSession.gameName }} | {{ latestSession.carName }}
+                                </p>
+                                <p class="action-description font-small text-secondary">
+                                    Explore the available fastest lap leaderboards.
+                                </p>
+                            }
+
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="action-button"
+                                (click)="viewLatestSessionLeaderboard()"
+                            >
+                                <mat-icon>arrow_forward</mat-icon>
+                                @if (data.latestSessionLeaderboard?.queryParams) {
+                                    View this leaderboard
+                                } @else {
+                                    Explore leaderboards
+                                }
+                            </button>
+                        </article>
+                    }
+                </div>
+            </section>
+
+            <section class="dashboard-section quick-stats" aria-labelledby="quick-stats-title">
+                <header class="section-heading">
+                    <h2 id="quick-stats-title" class="font-h2 text-no-margin">Quick stats</h2>
+                </header>
+
+                <div class="quick-stats-panel">
+                    <div class="stats-group-grid grid-10-cols">
+                        <article class="stats-group-card all-time-stats grid-col-3">
+                            <header class="stats-group-heading">
+                                <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                                    history
+                                </mat-icon>
+                                <h3 class="font-main text-no-margin">All time</h3>
+                            </header>
+
+                            <dl class="stats-tile-grid">
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Sessions</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{ data.allTimeStats.sessionCount }}
+                                    </dd>
+                                </div>
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Driving time</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{ formatCompactDuration(data.allTimeStats.drivingTime) }}
+                                    </dd>
+                                </div>
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Total laps</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{ data.allTimeStats.lapCount }}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </article>
+
+                        <article class="stats-group-card recent-stats grid-col-3">
+                            <header class="stats-group-heading">
+                                <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                                    calendar_month
+                                </mat-icon>
+                                <h3 class="font-main text-no-margin">Past 30 days</h3>
+                            </header>
+
+                            <dl class="stats-tile-grid">
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Sessions</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{ data.last30DaysStats.sessionCount }}
+                                    </dd>
+                                </div>
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Driving time</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{
+                                            formatCompactDuration(data.last30DaysStats.drivingTime)
+                                        }}
+                                    </dd>
+                                </div>
+                                <div class="stat-tile">
+                                    <dt class="font-label text-secondary">Total laps</dt>
+                                    <dd class="font-h3 text-bold">
+                                        {{ data.last30DaysStats.lapCount }}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </article>
+
+                        <article class="stats-group-card most-driven-stats grid-col-4">
+                            <header class="stats-group-heading">
+                                <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                                    speed
+                                </mat-icon>
+                                <h3 class="font-main text-no-margin">Most driven</h3>
+                            </header>
+
+                            <div class="stats-tile-grid most-driven-grid">
+                                <article class="stat-tile">
+                                    <div class="stat-tile-label">
+                                        <mat-icon aria-hidden="true">sports_esports</mat-icon>
+                                        <span class="font-label text-secondary">Game</span>
+                                    </div>
+                                    <div class="stat-tile-value">
+                                        @if (data.mostDriven.game; as game) {
+                                            <p class="most-driven-name font-small text-bold">
+                                                {{ game.name }}
+                                            </p>
+                                            <p class="most-driven-meta font-label text-secondary">
+                                                {{ game.sessionCount }}
+                                                {{
+                                                    game.sessionCount === 1 ? 'session' : 'sessions'
+                                                }}
+                                            </p>
+                                        } @else {
+                                            <p class="most-driven-name font-small text-secondary">
+                                                No activity yet
+                                            </p>
+                                        }
+                                    </div>
+                                </article>
+
+                                <article class="stat-tile">
+                                    <div class="stat-tile-label">
+                                        <mat-icon aria-hidden="true">route</mat-icon>
+                                        <span class="font-label text-secondary">Track</span>
+                                    </div>
+                                    <div class="stat-tile-value">
+                                        @if (data.mostDriven.track; as track) {
+                                            <p class="most-driven-name font-small text-bold">
+                                                {{ track.name }}
+                                            </p>
+                                            <p class="most-driven-meta font-label text-secondary">
+                                                {{ track.sessionCount }}
+                                                {{
+                                                    track.sessionCount === 1
+                                                        ? 'session'
+                                                        : 'sessions'
+                                                }}
+                                            </p>
+                                        } @else {
+                                            <p class="most-driven-name font-small text-secondary">
+                                                No activity yet
+                                            </p>
+                                        }
+                                    </div>
+                                </article>
+
+                                <article class="stat-tile">
+                                    <div class="stat-tile-label">
+                                        <mat-icon aria-hidden="true">directions_car</mat-icon>
+                                        <span class="font-label text-secondary">Car</span>
+                                    </div>
+                                    <div class="stat-tile-value">
+                                        @if (data.mostDriven.car; as car) {
+                                            <p class="most-driven-name font-small text-bold">
+                                                {{ car.name }}
+                                            </p>
+                                            <p class="most-driven-meta font-label text-secondary">
+                                                {{ car.sessionCount }}
+                                                {{
+                                                    car.sessionCount === 1 ? 'session' : 'sessions'
+                                                }}
+                                            </p>
+                                        } @else {
+                                            <p class="most-driven-name font-small text-secondary">
+                                                No activity yet
+                                            </p>
+                                        }
+                                    </div>
+                                </article>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="dashboard-section recent-activity" aria-label="Recent activity">
+                <div class="recent-activity-grid grid-5-cols">
+                    <section
+                        class="recent-panel grid-col-3"
+                        aria-labelledby="recent-sessions-title"
+                    >
+                        <header class="recent-panel-header">
+                            <div>
+                                <h2 id="recent-sessions-title" class="font-h2 text-no-margin">
+                                    Recent sessions
+                                </h2>
+                                <p class="font-label text-secondary">
+                                    Your latest synchronized sessions
+                                </p>
+                            </div>
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="view-all-button view-all-sessions"
+                                (click)="viewAllSessions()"
+                            >
+                                View all sessions
+                                <mat-icon>arrow_forward</mat-icon>
+                            </button>
+                        </header>
+
+                        @if (data.recentSessions.length > 0) {
+                            <div class="recent-list recent-session-list">
+                                @for (session of data.recentSessions; track session.id) {
+                                    <a
+                                        class="recent-card-link recent-session-link"
+                                        [attr.href]="'/session/' + session.id"
+                                        [attr.aria-label]="
+                                            'View ' + session.trackDisplayName + ' session'
+                                        "
+                                        title="View session"
+                                    >
+                                        <article class="recent-card">
+                                            <header class="recent-card-header">
+                                                <div>
+                                                    <p
+                                                        class="recent-card-kicker font-label text-secondary"
+                                                    >
+                                                        {{ session.gameName }}
+                                                    </p>
+                                                    <h3 class="font-main margin-0 margin-top-5">
+                                                        {{ session.trackDisplayName }}
+                                                    </h3>
+                                                </div>
+                                                <time
+                                                    class="font-label text-secondary"
+                                                    [attr.datetime]="session.endedAt"
+                                                >
+                                                    {{ session.endedAt | timeAgo }}
+                                                </time>
+                                            </header>
+
+                                            <p
+                                                class="recent-card-context font-small text-secondary"
+                                            >
+                                                {{ session.carName }}
+                                            </p>
+
+                                            <dl class="recent-card-metadata grid-4-cols">
+                                                <div>
+                                                    <dt class="font-label text-secondary">
+                                                        Best lap
+                                                    </dt>
+                                                    <dd class="font-small text-bold text-accent">
+                                                        {{ session.bestLapTimeLabel }}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="font-label text-secondary">Laps</dt>
+                                                    <dd class="font-small text-bold">
+                                                        {{ session.lapCount }}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="font-label text-secondary">
+                                                        Driving time
+                                                    </dt>
+                                                    <dd class="font-small text-bold">
+                                                        {{ session.lengthLabel }}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="font-label text-secondary">
+                                                        Session mode
+                                                    </dt>
+                                                    <dd class="font-small text-bold">
+                                                        {{ session.sessionModeLabel }}
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        </article>
+                                    </a>
+                                }
+                            </div>
+                        } @else {
+                            <div class="recent-empty-state">
+                                <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                                    flag
+                                </mat-icon>
+                                <div>
+                                    <h3 class="font-main text-no-margin">No sessions yet</h3>
+                                    <p class="font-small text-secondary">
+                                        Your synchronized sessions will appear here.
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    </section>
+
+                    <section class="recent-panel grid-col-2" aria-labelledby="recent-setups-title">
+                        <header class="recent-panel-header">
+                            <div>
+                                <h2 id="recent-setups-title" class="font-h2 text-no-margin">
+                                    Recent setups
+                                </h2>
+                                <p class="font-label text-secondary">
+                                    Your three latest updated setups
+                                </p>
+                            </div>
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="view-all-button view-all-setups"
+                                (click)="viewAllSetups()"
+                            >
+                                View all setups
+                                <mat-icon>arrow_forward</mat-icon>
+                            </button>
+                        </header>
+
+                        @if (data.recentSetups.length > 0) {
+                            <div class="recent-list recent-setup-list">
+                                @for (setup of data.recentSetups; track setup.id) {
+                                    <a
+                                        class="recent-card-link recent-setup-link"
+                                        [attr.href]="'/setup/' + setup.id"
+                                        [attr.aria-label]="'View setup ' + setup.name"
+                                        title="View setup"
+                                    >
+                                        <article class="recent-card">
+                                            <header class="recent-card-header">
+                                                <div>
+                                                    <p
+                                                        class="recent-card-kicker font-label text-secondary"
+                                                    >
+                                                        {{ setup.gameName }}
+                                                    </p>
+                                                    <h3 class="font-main margin-0 margin-top-5">
+                                                        {{ setup.name }}
+                                                    </h3>
+                                                </div>
+                                                <time
+                                                    class="font-label text-secondary"
+                                                    [attr.datetime]="setup.lastUpdatedAt"
+                                                >
+                                                    {{ setup.lastUpdatedAt | timeAgo }}
+                                                </time>
+                                            </header>
+
+                                            <p
+                                                class="recent-card-context font-small text-secondary"
+                                            >
+                                                {{ setup.trackName }} | {{ setup.carName }}
+                                            </p>
+
+                                            <dl class="recent-card-metadata grid-2-cols">
+                                                <div>
+                                                    <dt class="font-label text-secondary">
+                                                        Conditions
+                                                    </dt>
+                                                    <dd
+                                                        class="font-small text-bold text-capitalize"
+                                                    >
+                                                        <mat-icon aria-hidden="true">{{
+                                                            setup.conditionsIcon
+                                                        }}</mat-icon>
+                                                        {{ setup.conditionsName }}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="font-label text-secondary">
+                                                        Visibility
+                                                    </dt>
+                                                    <dd class="font-small text-bold">
+                                                        <mat-icon
+                                                            [class.public]="setup.isPublic"
+                                                            fontSet="material-icons-outlined"
+                                                            aria-hidden="true"
+                                                            >{{
+                                                                setup.isPublic ? 'public' : 'lock'
+                                                            }}</mat-icon
+                                                        >
+                                                        {{ setup.isPublic ? 'Public' : 'Private' }}
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        </article>
+                                    </a>
+                                }
+                            </div>
+                        } @else {
+                            <div class="recent-empty-state">
+                                <mat-icon fontSet="material-icons-outlined" aria-hidden="true"
+                                    >tune</mat-icon
+                                >
+                                <div>
+                                    <h3 class="font-main text-no-margin">No setups yet</h3>
+                                    <p class="font-small text-secondary">
+                                        Your synchronized setups will appear here.
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    </section>
+                </div>
+            </section>
+        }
+    }
+</article>
