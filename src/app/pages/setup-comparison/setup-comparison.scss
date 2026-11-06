@@ -1,0 +1,213 @@
+@use '../../../utilities/style-definitions.scss';
+
+.setup-comparison-page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+.setup-comparison-header {
+    h1 {
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    p {
+        margin-bottom: 12px;
+    }
+}
+
+#show-differences {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    user-select: none;
+
+    .view-toggle {
+        background-color: style-definitions.$secondary-color;
+        color: style-definitions.$text-on-accent-color;
+        border-radius: style-definitions.$standard-border-radius;
+    }
+
+    p {
+        border-left: 2px style-definitions.$theme-level-6 solid;
+        padding-left: 10px;
+    }
+}
+
+#setups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(320px, 1fr));
+    align-items: start;
+    gap: style-definitions.$small-card-padding;
+    width: 100%;
+    padding-bottom: 10px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+
+    app-setup-card,
+    .placeholder-card {
+        width: auto;
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+
+    app-setup-card {
+        margin-top: style-definitions.$small-card-padding;
+    }
+}
+
+.matrix-view {
+    display: flex;
+    flex-direction: column;
+    gap: style-definitions.$small-card-padding;
+    margin-top: style-definitions.$small-card-padding;
+}
+
+.matrix-selectors {
+    align-items: start;
+}
+
+.matrix-selector {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+
+    .remove-setup {
+        align-self: flex-start;
+        margin-top: 4px;
+        color: style-definitions.$text-secondary-color;
+
+        &:hover {
+            background-color: style-definitions.$main-color-hover;
+            color: style-definitions.$text-on-accent-color;
+        }
+    }
+}
+
+.matrix-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid style-definitions.$theme-level-5;
+    border-radius: style-definitions.$standard-border-radius;
+    overscroll-behavior-inline: contain;
+
+    &:focus-visible {
+        outline: 3px solid style-definitions.$main-color;
+        outline-offset: 3px;
+    }
+}
+
+.comparison-matrix {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    th,
+    td {
+        padding: 12px 16px;
+        border-right: 1px solid style-definitions.$theme-level-5;
+        border-bottom: 1px solid style-definitions.$theme-level-5;
+        text-align: center;
+        overflow-wrap: anywhere;
+
+        &:last-child {
+            border-right: 0;
+        }
+    }
+
+    thead th {
+        background-color: style-definitions.$theme-level-4;
+        font-weight: 600;
+    }
+
+    thead th:first-child,
+    tbody tr:not(.category-row) > th {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        width: 220px;
+        text-align: left;
+    }
+
+    thead th:first-child {
+        z-index: 2;
+    }
+
+    tbody tr:not(.category-row) > th {
+        background-color: style-definitions.$theme-level-3;
+        font-weight: 500;
+    }
+
+    tbody td {
+        background-color: style-definitions.$theme-level-2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .category-row th {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        border-right: 0;
+        background-color: style-definitions.$theme-level-4;
+        text-align: left;
+    }
+
+    .difference-row {
+        > th {
+            box-shadow: inset 3px 0 0 style-definitions.$main-color;
+        }
+
+        td:not(.empty-value) {
+            background-color: color-mix(
+                in srgb,
+                #{style-definitions.$main-color} 10%,
+                #{style-definitions.$theme-level-2}
+            );
+            color: style-definitions.$text-accent-color;
+            font-weight: 600;
+        }
+    }
+
+    .empty-value {
+        color: style-definitions.$text-secondary-color;
+    }
+
+    .empty-matrix {
+        padding: 30px 16px;
+        border-right: 0;
+        background-color: style-definitions.$theme-level-2;
+        color: style-definitions.$text-secondary-color;
+        text-align: center;
+    }
+
+    tbody tr:last-child {
+        > th,
+        > td {
+            border-bottom: 0;
+        }
+    }
+}
+
+/* media queries */
+@media (max-width: 700px) {
+    #show-differences .view-toggle {
+        display: none;
+    }
+
+    .comparison-matrix {
+        min-width: 540px;
+
+        th,
+        td {
+            padding: 10px 12px;
+        }
+
+        thead th:first-child,
+        tbody tr:not(.category-row) > th {
+            width: 180px;
+        }
+    }
+}

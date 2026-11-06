@@ -1,1 +1,127 @@
-<p>setup-comparison works!</p>
+<article class="setup-comparison-page text-main">
+    <header class="setup-comparison-header">
+        <div>
+            <h1 class="font-h1">Setup Comparison</h1>
+            <p class="font-small text-secondary">Compare setups side by side</p>
+        </div>
+    </header>
+
+    <section id="show-differences">
+        @if (!isMatrixOnlyViewport()) {
+            <button
+                mat-flat-button
+                type="button"
+                class="view-toggle"
+                (click)="toggleComparisonView()"
+            >
+                {{ isMatrixView() ? 'View as cards' : 'View as matrix' }}
+            </button>
+        }
+        <mat-checkbox (change)="toggleShowDifferences()">
+            <span class="font-small">Show differences</span>
+        </mat-checkbox>
+        @if (showDifferences) {
+            <p class="font-label text-small text-secondary">
+                Differences highlighted in {{ accentColor }}
+            </p>
+        }
+    </section>
+
+    @if (isMatrixView()) {
+        <section class="matrix-view" aria-label="Setup comparison matrix">
+            <div class="matrix-selectors grid-3-cols">
+                @for (slotLabel of setupSlotLabels; track slotLabel; let slotIndex = $index) {
+                    <div class="matrix-selector">
+                        <app-selector
+                            [labelText]="'Setup ' + slotLabel"
+                            [options]="matrixSelectorData()[slotIndex].options"
+                            [dataObjects]="matrixSelectorData()[slotIndex].objects"
+                            [selectedOption]="
+                                matrixSelectorData()[slotIndex].selectedOption ??
+                                'Select setup ' + slotLabel
+                            "
+                            [disabled]="matrixSelectorData()[slotIndex].disabled"
+                            (selectedChange)="selectMatrixSetup(slotIndex, $event)"
+                        ></app-selector>
+
+                        @if (setupsToCompare[slotIndex]) {
+                            <button
+                                mat-button
+                                type="button"
+                                class="remove-setup"
+                                (click)="removeMatrixSetup(slotIndex)"
+                            >
+                                Remove setup {{ slotLabel }}
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="matrix-table-container" tabindex="0">
+                <table class="comparison-matrix">
+                    <thead>
+                        <tr>
+                            <th scope="col">Setting</th>
+                            @for (slotLabel of setupSlotLabels; track slotLabel) {
+                                <th scope="col">{{ slotLabel }}</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (group of matrixGroups(); track group.category) {
+                            <tr class="category-row">
+                                <th scope="rowgroup" colspan="4">{{ group.category }}</th>
+                            </tr>
+                            @for (row of group.rows; track row.key) {
+                                <tr [class.difference-row]="showDifferences && row.isDifferent">
+                                    <th scope="row">{{ row.key }}</th>
+                                    @for (value of row.values; track $index) {
+                                        <td [class.empty-value]="value === null">
+                                            {{ formatMatrixValue(value) }}
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        } @empty {
+                            <tr>
+                                <td class="empty-matrix" colspan="4">
+                                    Select at least one setup to start comparing.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    } @else {
+        <section id="setups">
+            @for (setup of setupsToCompare; track setup.id) {
+                <app-setup-card
+                    [setup]="setup"
+                    [favoriteSetups]="favoriteSetups"
+                    [setupsToCompare]="setupsToCompare"
+                    [gameName]="getGameAbbreviationById(setup.game_id)"
+                    [trackName]="getTrackAbbreviationById(setup.track_id)"
+                    [carName]="getCarName(setup.car_id ?? '')"
+                    [showIcons]="false"
+                    [showBackButton]="false"
+                    [showDifferences]="showDifferences"
+                    customClassList="width-100"
+                    (updateCompareStatus)="updateSetupsToCompare($event)"
+                ></app-setup-card>
+            }
+
+            @for (_ of [].constructor(3 - setupsToCompare.length); track $index) {
+                <app-card class="placeholder-card">
+                    <p class="font-small">Select a setup to compare with</p>
+                    <app-selector
+                        [options]="getRemainingSetupOptions()"
+                        [dataObjects]="getRemainingSetupObjects()"
+                        (selectedChange)="addSelectedSetup($event)"
+                    ></app-selector>
+                </app-card>
+            }
+        </section>
+    }
+</article>
