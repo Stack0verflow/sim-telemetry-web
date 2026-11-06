@@ -148,6 +148,22 @@ nav {
     user-select: none;
 }
 
+/* Checkbox styling */
+:root {
+    @include mat.checkbox-overrides((
+        selected-icon-color: style-definitions.$main-color,
+        selected-hover-icon-color: style-definitions.$main-color,
+        selected-focus-icon-color: style-definitions.$main-color,
+        selected-hover-state-layer-color: style-definitions.$theme-level-6,
+        unselected-hover-state-layer-color: style-definitions.$theme-level-6,
+        selected-focus-state-layer-color: style-definitions.$theme-level-6,
+        unselected-focus-state-layer-color: style-definitions.$theme-level-6,
+        selected-checkmark-color: style-definitions.$text-on-accent-color,
+        selected-pressed-state-layer-color: style-definitions.$theme-level-6,
+        unselected-pressed-state-layer-color: style-definitions.$theme-level-6
+    ));
+}
+
 /* Snackbar styling */
 .snackbar-info {
     background-color: style-definitions.$secondary-color !important;
