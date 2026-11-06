@@ -1,0 +1,418 @@
+@use '../../../utilities/style-definitions.scss';
+
+:host {
+    display: block;
+}
+
+.about-page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    max-width: 850px;
+    margin-bottom: 26px;
+    line-height: 1;
+}
+
+h2,
+h3,
+h4 {
+    line-height: 1.1;
+}
+
+p,
+li,
+td,
+th {
+    line-height: 1.55;
+}
+
+.page-hero {
+    padding: clamp(45px, 7vw, 95px) 0 clamp(20px, 5vw, 50px);
+}
+
+.eyebrow,
+.card-label {
+    margin-bottom: 16px;
+}
+
+.intro-grid,
+.capability-grid,
+.status-overview,
+.game-grid {
+    gap: 16px;
+}
+
+.info-card,
+.capability-card,
+.status-card,
+.game-card {
+    padding: clamp(20px, 3vw, 35px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+}
+
+.info-card p:last-child,
+.capability-card p:last-child,
+.status-card p:last-child {
+    margin-bottom: 0;
+}
+
+.status-card p {
+    line-height: 1;
+}
+
+.content-section, .privacy-section {
+    margin-top: clamp(80px, 9vw, 120px);
+}
+
+.section-heading {
+    margin-bottom: clamp(30px, 5vw, 50px);
+
+    &.centered {
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        letter-spacing: -0.01em;
+    }
+}
+
+.free-callout {
+    display: flex;
+    margin-bottom: 20px;
+    padding: clamp(20px, 4vw, 40px);
+    align-items: flex-start;
+    gap: 20px;
+    border: 1px solid style-definitions.$theme-level-4;
+    border-left: 4px solid style-definitions.$main-color;
+    border-radius: style-definitions.$standard-border-radius;
+
+    h3 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .free-badge {
+        padding: 8px 12px;
+        flex: 0 0 auto;
+        border-radius: style-definitions.$standard-border-radius;
+        background-color: style-definitions.$main-color;
+        text-transform: uppercase;
+    }
+}
+
+.goal-grid {
+    margin: 0;
+    padding: 0;
+    gap: 10px;
+    list-style: none;
+
+    .goal-card {
+        min-height: 100px;
+        padding: 20px;
+        align-content: center;
+        border: 1px solid style-definitions.$theme-level-4;
+        border-radius: style-definitions.$standard-border-radius;
+    }
+}
+
+.architecture-flow {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.8fr) 50px minmax(230px, 1fr) minmax(150px, 0.65fr) minmax(230px, 1fr);
+    margin: 0 0 20px;
+    padding: clamp(20px, 4vw, 40px);
+    align-items: center;
+    gap: 10px;
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+    list-style: none;
+
+    .architecture-node {
+        padding: 20px;
+        text-align: center;
+        border: 1px solid style-definitions.$theme-level-4;
+        border-radius: style-definitions.$standard-border-radius;
+        background-color: style-definitions.$theme-level-3;
+
+        h3 {
+            margin: 10px 0;
+        }
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .flow-connector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: style-definitions.$text-accent-color;
+        font-size: 1.6rem;
+        text-align: center;
+    }
+}
+
+.sync-connector {
+    flex-direction: column;
+
+    strong {
+        line-height: 1.35;
+    }
+}
+
+.capability-card {
+    ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    li + li {
+        margin-top: 10px;
+    }
+}
+
+.data-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+
+    &:focus-visible {
+        outline: 3px solid style-definitions.$main-color;
+        outline-offset: 4px;
+    }
+}
+
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+
+    caption {
+        padding: 25px 28px;
+        border-bottom: 1px solid style-definitions.$theme-level-4;
+    }
+
+    th, td {
+        padding: 18px 22px;
+        text-align: left;
+        border-bottom: 1px solid style-definitions.$theme-level-4;
+    }
+
+    thead {
+        color: style-definitions.$text-secondary-color;
+        background-color: style-definitions.$theme-level-3;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+.policy-badge,
+.status-badge,
+.game-card dd {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: style-definitions.$standard-border-radius;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.local-only,
+.planned {
+    color: style-definitions.$text-accent-color;
+    background: color-mix(in srgb, #{style-definitions.$main-color} 14%, transparent);
+}
+
+.available {
+    color: style-definitions.$light-green;
+    background: color-mix(in srgb, #{style-definitions.$green} 15%, transparent);
+}
+
+.privacy-section {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.65fr) minmax(0, 1.35fr);
+    margin-top: clamp(60px, 7vw, 90px);
+    padding: clamp(30px, 6vw, 70px);
+    align-items: center;
+    gap: clamp(30px, 6vw, 70px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+
+    h2, p {
+        margin: 0;
+    }
+
+    .privacy-statement {
+        padding-left: 30px;
+        border-left: 3px solid style-definitions.$main-color;
+    }
+}
+
+.release-line {
+    flex-wrap: wrap;
+    gap: 10px;
+
+    h3 {
+        margin: 0;
+    }
+}
+
+.platform-list,
+.game-card dl,
+.game-card dd {
+    margin: 0;
+}
+
+.platform-list {
+    margin-top: 20px;
+
+    > div {
+        display: flex;
+        padding: 10px 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        border-top: 1px solid style-definitions.$theme-level-4;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.games-heading {
+    margin: clamp(30px, 5vw, 60px) 0 20px;
+    gap: 20px;
+
+    h3 {
+        margin-inline-end: 0;
+    }
+}
+
+.game-card {
+    .game-card-header {
+        gap: 20px;
+        margin-bottom: 20px;
+
+        img {
+            flex: 0 0 50px;
+            object-fit: contain;
+        }
+
+        p, h4 {
+            margin: 0;
+        }
+    }
+
+    dl > div {
+        display: flex;
+        padding: 10px 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        border-top: 1px solid style-definitions.$theme-level-4;
+    }
+
+    dt {
+        font-size: var(--font-label);
+        color: style-definitions.$text-secondary-color;
+    }
+}
+
+.contact-section {
+    margin-top: clamp(80px, 9vw, 120px);
+    padding: clamp(30px, 6vw, 70px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+
+    p:not(.eyebrow) {
+        margin-right: auto;
+        margin-bottom: 30px;
+        margin-left: auto;
+    }
+}
+
+/* media queries */
+@media (max-width: 900px) {
+    .architecture-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .flow-connector {
+        min-height: 55px;
+
+        > span {
+            transform: rotate(90deg);
+        }
+    }
+
+    .sync-connector {
+        flex-direction: row;
+    }
+
+    .privacy-section {
+        grid-template-columns: 1fr;
+
+        .privacy-statement {
+            padding-top: 20px;
+            padding-left: 0;
+            border-top: 3px solid style-definitions.$main-color;
+            border-left: 0;
+        }
+    }
+}
+
+@media (max-width: 700px) {
+    .page-hero {
+        padding-top: 30px;
+    }
+
+    .intro-grid,
+    .goal-grid,
+    .capability-grid,
+    .status-overview,
+    .game-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .content-section {
+        margin-top: 80px;
+    }
+
+    .free-callout,
+    .games-heading {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+    .architecture-flow,
+    .privacy-section,
+    .contact-section {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .game-card dl > div {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

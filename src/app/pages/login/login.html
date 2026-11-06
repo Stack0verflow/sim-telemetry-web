@@ -1,1 +1,70 @@
-<p>login works!</p>
+<section class="auth-page text-main" aria-labelledby="login-title">
+    <article class="auth-card bg-2">
+        <header class="auth-card-header text-center">
+            <p class="auth-eyebrow font-main text-accent text-bold">Welcome back</p>
+            <h1 id="login-title" class="font-h1">Log in to Sim Telemetry</h1>
+            <p class="font-small text-secondary">
+                Log in to access your synchronized data, check your setups and manage your driver profile.
+            </p>
+        </header>
+
+        <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <mat-form-field appearance="outline">
+                <mat-label>Username</mat-label>
+                <input
+                    matInput
+                    formControlName="username"
+                    autocomplete="username"
+                />
+
+                @if (loginForm.controls.username.hasError('required')) {
+                    <mat-error>Username is required.</mat-error>
+                } @else if (loginForm.controls.username.hasError('minlength')) {
+                    <mat-error>Username must be at least 5 characters long.</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Password</mat-label>
+                <input
+                    matInput
+                    formControlName="password"
+                    [type]="passwordHidden() ? 'password' : 'text'"
+                    autocomplete="current-password"
+                />
+                <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="passwordHidden() ? 'Show password' : 'Hide password'"
+                    [attr.aria-pressed]="!passwordHidden()"
+                    (click)="passwordHidden.update((hidden) => !hidden)"
+                >
+                    <mat-icon>{{ passwordHidden() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+
+                @if (loginForm.controls.password.hasError('required')) {
+                    <mat-error>Password is required.</mat-error>
+                } @else if (loginForm.controls.password.hasError('minlength')) {
+                    <mat-error>Password must be at least 8 characters long.</mat-error>
+                } @else if (loginForm.controls.password.hasError('pattern')) {
+                    <mat-error>Password does not meet the required attributes.</mat-error>
+                }
+            </mat-form-field>
+
+            <button
+                class="auth-submit text-bold"
+                mat-flat-button
+                type="submit"
+                [disabled]="loginForm.invalid"
+            >
+                Log in
+            </button>
+        </form>
+
+        <p class="auth-alternate font-small text-secondary text-center">
+            Don't have an account?
+            <a class="text-link text-main text-bold" routerLink="/signup">Create one</a>
+        </p>
+    </article>
+</section>

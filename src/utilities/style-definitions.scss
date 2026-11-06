@@ -7,6 +7,7 @@ $darker-blue: #1f6fe0;
 $purple: #9c47ec;
 $darker-purple: #853bd1;
 $yellow: rgb(220, 220, 14);
+$light-green: #55d981;
 $green: rgb(20, 119, 20);
 $darker-green: #106510;
 $red: #fb2c36;
@@ -14,6 +15,7 @@ $darker-red: #bc0912;
 $dark-red: #650d11;
 $orange: rgb(255, 145, 0);
 $darker-orange: #dc7d00;
+$gold: rgb(218, 186, 0);
 
 /* Theme colors */
 $dark-theme-levels: (
@@ -78,6 +80,14 @@ $menu-top-height: 60px;
 $menu-top-offset: 20px;
 $menu-top-column-gap: 15px;
 $menu-top-padding: 20px;
+
+$card-padding: 30px;
+$small-card-padding: 20px;
+$small-card-min-width: 250px;
+$setup-card-width: 600px;
+
+$selector-padding: 8px;
+$selector-dropdown-max-height: 400px;
 
 /* Font sizes */
 $font-sizes: (

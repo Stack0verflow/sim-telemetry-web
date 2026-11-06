@@ -1,1 +1,121 @@
-<p>signup works!</p>
+<section class="auth-page text-main" aria-labelledby="signup-title">
+    <article class="auth-card bg-2">
+        <header class="auth-card-header text-center">
+            <p class="auth-eyebrow font-small text-accent text-bold">Get started</p>
+            <h1 id="signup-title" class="font-h1">Create your Sim Telemetry account</h1>
+            <p class="font-small text-secondary">
+                Access your synchronized sessions, setups and driver profile.
+                Compare your performance with others.
+            </p>
+        </header>
+
+        <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()" novalidate>
+            <mat-form-field appearance="outline">
+                <mat-label>Username</mat-label>
+                <input
+                    matInput
+                    formControlName="username"
+                    autocomplete="username"
+                />
+                @if (signupForm.controls.username.hasError('required')) {
+                    <mat-error>Username is required.</mat-error>
+                } @else if (signupForm.controls.username.hasError('minlength')) {
+                    <mat-error>Username must be at least 5 characters long.</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" type="email" autocomplete="email" />
+                @if (signupForm.controls.email.hasError('required')) {
+                    <mat-error>Email is required.</mat-error>
+                } @else if (signupForm.controls.email.hasError('email')) {
+                    <mat-error>Enter a valid email address.</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Password</mat-label>
+                <input
+                    matInput
+                    formControlName="password"
+                    [type]="passwordHidden() ? 'password' : 'text'"
+                    autocomplete="new-password"
+                />
+                <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="passwordHidden() ? 'Show password' : 'Hide password'"
+                    [attr.aria-pressed]="!passwordHidden()"
+                    (click)="passwordHidden.update((hidden) => !hidden)"
+                >
+                    <mat-icon>{{ passwordHidden() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                @if (signupForm.controls.password.hasError('required')) {
+                    <mat-error>Password is required.</mat-error>
+                } @else if (signupForm.controls.password.hasError('minlength')) {
+                    <mat-error>Password must be at least 8 characters long.</mat-error>
+                } @else if (signupForm.controls.password.hasError('pattern')) {
+                    <mat-error>Password does not meet the required attributes.</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Confirm password</mat-label>
+                <input
+                    matInput
+                    formControlName="passwordConfirmation"
+                    [type]="passwordConfirmationHidden() ? 'password' : 'text'"
+                    autocomplete="new-password"
+                />
+                <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="
+                        passwordConfirmationHidden()
+                            ? 'Show password confirmation'
+                            : 'Hide password confirmation'
+                    "
+                    [attr.aria-pressed]="!passwordConfirmationHidden()"
+                    (click)="passwordConfirmationHidden.update((hidden) => !hidden)"
+                >
+                    <mat-icon>
+                        {{ passwordConfirmationHidden() ? 'visibility' : 'visibility_off' }}
+                    </mat-icon>
+                </button>
+                @if (signupForm.controls.passwordConfirmation.hasError('required')) {
+                    <mat-error>Confirmation password is required.</mat-error>
+                } @else if (signupForm.controls.passwordConfirmation.hasError('passwordMismatch')) {
+                    <mat-error>Passwords do not match.</mat-error>
+                }
+            </mat-form-field>
+
+            <div class="flex-row align-center">
+                <mat-icon class="margin-right-5">info</mat-icon>
+                <p class="font-label text-no-margin text-secondary">Username must be at least 5 characters long.</p>
+            </div>
+            <div class="flex-row align-center">
+                <mat-icon class="margin-right-5">info</mat-icon>
+                <p class="font-label text-no-margin text-secondary">
+                    Password must contain at least one lowercase letter, one uppercase letter, one number and one special character.
+                </p>
+            </div>
+
+            <button
+                class="auth-submit text-bold"
+                mat-flat-button
+                type="submit"
+                [disabled]="signupForm.invalid"
+            >
+                Create account
+            </button>
+        </form>
+
+        <p class="auth-alternate font-small text-secondary text-center">
+            Already have an account?
+            <a class="text-link text-main text-bold" routerLink="/login">Log in</a>
+        </p>
+    </article>
+</section>

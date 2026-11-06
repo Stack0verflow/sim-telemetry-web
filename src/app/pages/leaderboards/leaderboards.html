@@ -1,1 +1,177 @@
-<p>leaderboards works!</p>
+<article class="leaderboards-page text-main">
+    <header class="page-header">
+        <h1 class="font-h1">Fastest Lap Leaderboards</h1>
+    </header>
+
+    @if (optionsState(); as state) {
+        @switch (state.status) {
+            @case ('loading') {
+                <section class="status-card" aria-live="polite">
+                    <h2 class="font-h2">Loading leaderboard categories</h2>
+                    <p class="font-small text-secondary">
+                        Collecting the available games, layouts, car classes and conditions...
+                    </p>
+                </section>
+            }
+            @case ('error') {
+                <section class="status-card status-card-error" role="alert">
+                    <h2 class="font-h2">Leaderboard categories could not be loaded</h2>
+                    <p class="font-small text-secondary">Please refresh the page and try again.</p>
+                </section>
+            }
+            @case ('loaded') {
+                @if (state.categories.length === 0) {
+                    <section class="status-card">
+                        <h2 class="font-h2">No leaderboards available</h2>
+                        <p class="font-small text-secondary">
+                            Leaderboards will appear after eligible public laps are shared.
+                        </p>
+                    </section>
+                } @else {
+                    <app-card customClassList="leaderboard-filter-card margin-0">
+                        <ng-container card-header>
+                            <h2 class="font-main text-no-margin">Filters</h2>
+                        </ng-container>
+
+                        <div class="grid-4-cols">
+                            <app-selector
+                                [options]="gameOptionNames()"
+                                [dataObjects]="gameOptions()"
+                                [selectedOption]="selectedGameName()"
+                                placeholder="Select game"
+                                labelText="Game"
+                                (selectedChange)="updateSelectedGame($event)"
+                            />
+                            <app-selector
+                                [options]="layoutOptionNames()"
+                                [dataObjects]="layoutOptions()"
+                                [selectedOption]="selectedLayoutName()"
+                                [disabled]="selectedGameId() === null"
+                                placeholder="Select layout"
+                                labelText="Track layout"
+                                (selectedChange)="updateSelectedLayout($event)"
+                            />
+                            <app-selector
+                                [options]="carClassOptions()"
+                                [selectedOption]="selectedCarClass()"
+                                [disabled]="selectedLayoutId() === null"
+                                placeholder="Select class"
+                                labelText="Car class"
+                                (selectedChange)="updateSelectedCarClass($event)"
+                            />
+                            <app-selector
+                                [options]="conditionOptions()"
+                                [selectedOption]="selectedConditions()"
+                                [disabled]="selectedCarClass() === null"
+                                placeholder="Select conditions"
+                                labelText="Conditions"
+                                (selectedChange)="updateSelectedConditions($event)"
+                            />
+                        </div>
+                    </app-card>
+
+                    @if (!isSelectionComplete()) {
+                        <section class="status-card selection-guidance">
+                            <h2 class="font-h2">Select a leaderboard</h2>
+                            <p class="font-small text-secondary">
+                                Choose a game, track layout, car class and conditions to generate ranking.
+                            </p>
+                        </section>
+                    } @else if (rankingState(); as ranking) {
+                        @switch (ranking.status) {
+                            @case ('idle') {
+                                <section class="status-card" aria-live="polite">
+                                    <h2 class="font-h2">Preparing leaderboard</h2>
+                                </section>
+                            }
+                            @case ('loading') {
+                                <section class="status-card" aria-live="polite">
+                                    <h2 class="font-h2">Loading fastest laps</h2>
+                                    <p class="font-small text-secondary">
+                                        Ranking drivers for the selected category...
+                                    </p>
+                                </section>
+                            }
+                            @case ('error') {
+                                <section class="status-card status-card-error" role="alert">
+                                    <h2 class="font-h2">Leaderboard could not be loaded</h2>
+                                    <p class="font-small text-secondary">
+                                        Please refresh the page and try again.
+                                    </p>
+                                </section>
+                            }
+                            @case ('loaded') {
+                                @if (ranking.response.entries.length === 0) {
+                                    <section class="status-card">
+                                        <h2 class="font-h2">No ranked laps</h2>
+                                        <p class="font-small text-secondary">
+                                            No eligible public laps were found for this category.
+                                        </p>
+                                    </section>
+                                } @else {
+                                    <div class="results-heading">
+                                        <div>
+                                            <h2 class="font-h2 text-no-margin">Leaderboard</h2>
+                                            <p class="category-label font-small text-secondary text-capitalize">
+                                                {{ selectedCategoryLabel() }}
+                                            </p>
+                                        </div>
+                                        <span class="result-count font-label text-secondary">
+                                            {{ resultRangeLabel() }}
+                                        </span>
+                                    </div>
+
+                                    <section class="leaderboard-table-shell" aria-label="Fastest lap rankings">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Rank</th>
+                                                    <th scope="col">Driver</th>
+                                                    <th scope="col">Car</th>
+                                                    <th scope="col">Lap time</th>
+                                                    <th scope="col">Date</th>
+                                                    <th scope="col">Session</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (entry of ranking.response.entries; track entry.sessionId) {
+                                                    <tr [class.podium-row]="entry.rank <= 3">
+                                                        <th scope="row" class="rank-cell">{{ entry.rank }}</th>
+                                                        <td>{{ entry.username }}</td>
+                                                        <td>{{ entry.carName }}</td>
+                                                        <td class="lap-time">
+                                                            {{ formatTime(entry.lapTime) }}
+                                                        </td>
+                                                        <td>{{ formatDate(entry.sessionEndedAt) }}</td>
+                                                        <td>
+                                                            <a
+                                                                class="text-link text-main text-bold"
+                                                                [routerLink]="['/session', entry.sessionId]"
+                                                            >
+                                                                View session
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </section>
+
+                                    <mat-paginator
+                                        aria-label="Leaderboard pages"
+                                        [length]="ranking.response.total"
+                                        [pageIndex]="pageNumber() - 1"
+                                        [pageSize]="50"
+                                        [hidePageSize]="true"
+                                        [showFirstLastButtons]="true"
+                                        (page)="updatePage($event)"
+                                    />
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+</article>

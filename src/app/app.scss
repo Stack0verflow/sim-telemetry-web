@@ -1,4 +1,4 @@
-@use 'utilities/style-definitions.scss';
+@use '../utilities/style-definitions.scss';
 
 #app-main {
     flex: 1 1 auto;
@@ -17,11 +17,12 @@
 }
 
 /* media queries */
-@media (max-width: 640px) {
+@media (max-width: 700px) {
     #app-main {
         padding-top: calc(
             style-definitions.$main-component-padding +
-                style-definitions.$menu-top-height + 10px
+                style-definitions.$menu-top-height +
+                10px
         );
     }
 }

@@ -1,4 +1,4 @@
-@use '../../../utilities/style-definitions.scss';
+@use '../../../../utilities/style-definitions.scss';
 
 #menu-top {
     height: style-definitions.$menu-top-height;
@@ -59,7 +59,7 @@
 }
 
 /* media queries */
-@media (max-width: 640px) {
+@media (max-width: 700px) {
     #menu-top nav {
         a {
             padding: 0 14px;

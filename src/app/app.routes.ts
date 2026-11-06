@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authenticationGuard, landingRedirect } from './shared/guards/authentication';
 
 export const routes: Routes = [
     {
@@ -7,10 +8,12 @@ export const routes: Routes = [
     },
     {
         path: 'account',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/account/account').then((m) => m.Account),
     },
     {
         path: 'dashboard',
+        canMatch: [authenticationGuard('authenticated')],
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
     },
     {
@@ -28,15 +31,44 @@ export const routes: Routes = [
     },
     {
         path: 'login',
+        canMatch: [authenticationGuard('guest')],
         loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    },
+    {
+        path: 'my-sessions',
+        canMatch: [authenticationGuard('authenticated')],
+        loadComponent: () => import('./pages/my-sessions/my-sessions').then((m) => m.MySessions),
+    },
+    {
+        path: 'my-setups',
+        canMatch: [authenticationGuard('authenticated')],
+        loadComponent: () => import('./pages/my-setups/my-setups').then((m) => m.MySetups),
     },
     {
         path: 'player',
         loadComponent: () => import('./pages/player/player').then((m) => m.Player),
     },
     {
-        path: 'sessions',
-        loadComponent: () => import('./pages/sessions/sessions').then((m) => m.Sessions),
+        path: 'releases',
+        loadComponent: () => import('./pages/releases/releases').then((m) => m.Releases),
+    },
+    {
+        path: 'session/:id',
+        loadComponent: () => import('./pages/session/session').then((m) => m.Session),
+    },
+    {
+        path: 'setup/:id',
+        loadComponent: () => import('./pages/setup/setup').then((m) => m.Setup),
+    },
+    {
+        path: 'setup',
+        redirectTo: '/setups',
+        pathMatch: 'full',
+    },
+    {
+        path: 'setup-comparison',
+        loadComponent: () =>
+            import('./pages/setup-comparison/setup-comparison').then((m) => m.SetupComparison),
     },
     {
         path: 'setups',
@@ -44,6 +76,7 @@ export const routes: Routes = [
     },
     {
         path: 'signup',
+        canMatch: [authenticationGuard('guest')],
         loadComponent: () => import('./pages/signup/signup').then((m) => m.Signup),
     },
     {
@@ -53,7 +86,7 @@ export const routes: Routes = [
     },
     {
         path: '',
-        redirectTo: '/home',
+        redirectTo: landingRedirect,
         pathMatch: 'full',
     },
     {

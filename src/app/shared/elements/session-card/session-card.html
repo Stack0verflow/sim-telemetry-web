@@ -1,0 +1,273 @@
+<article class="session-card" aria-labelledby="session-analysis-title">
+    <header class="session-card-header">
+        <h2 id="session-analysis-title" class="font-h2 text-no-margin">Session analysis</h2>
+
+        @if (isOwnSession) {
+            <div class="session-actions" aria-label="Session actions">
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="visibility-button"
+                    (click)="toggleSessionVisibility()"
+                    [attr.aria-label]="
+                        session.isPublic ? 'Make session private' : 'Make session public'
+                    "
+                    [title]="session.isPublic ? 'Make session private' : 'Make session public'"
+                >
+                    <mat-icon
+                        class="visibility-icon-current"
+                        [class.public]="session.isPublic"
+                        fontSet="material-icons-outlined"
+                        >{{ session.isPublic ? 'public' : 'lock' }}</mat-icon
+                    >
+                    <mat-icon
+                        class="visibility-icon-action"
+                        fontSet="material-icons-outlined"
+                        aria-hidden="true"
+                        >{{ session.isPublic ? 'public_off' : 'lock_open' }}</mat-icon
+                    >
+                </button>
+                <button
+                    mat-icon-button
+                    type="button"
+                    aria-label="Delete session"
+                    title="Delete session"
+                    (click)="deleteSession()"
+                >
+                    <mat-icon fontSet="material-icons-outlined">delete</mat-icon>
+                </button>
+            </div>
+        }
+    </header>
+
+    <section class="summary-grid grid-4-cols margin-top-20" aria-label="Session summary">
+        <div class="summary-tile">
+            <div>
+                <mat-icon fontSet="material-icons-outlined">timer</mat-icon>
+                <span class="font-small text-secondary">Best lap</span>
+            </div>
+            <p class="font-h3 text-center text-accent text-no-margin text-bold">{{ bestLapTime }}</p>
+        </div>
+        <div class="summary-tile">
+            <div>
+                <mat-icon>show_chart</mat-icon>
+                <span class="font-small text-secondary">Average lap</span>
+            </div>
+            <p class="font-h3 text-center text-accent text-no-margin text-bold">{{ averageLapTime }}</p>
+        </div>
+        <div class="summary-tile">
+            <div>
+                <mat-icon fontSet="material-icons-outlined">flag</mat-icon>
+                <span class="font-small text-secondary">Total laps</span>
+            </div>
+            <p class="font-h3 text-center text-accent text-no-margin text-bold">{{ session.laps.length }}</p>
+        </div>
+        <div class="summary-tile">
+            <div>
+                <mat-icon fontSet="material-icons-outlined">check_circle</mat-icon>
+                <span class="font-small text-secondary">Valid laps</span>
+            </div>
+            <p class="font-h3 text-center text-accent text-no-margin text-bold">{{ validLapCount }}</p>
+        </div>
+    </section>
+
+    <section class="analysis-section chart-section" aria-labelledby="lap-progression-title">
+        <div class="section-heading">
+            <mat-icon>show_chart</mat-icon>
+            <h3 id="lap-progression-title" class="font-main text-no-margin">
+                Lap time progression
+            </h3>
+        </div>
+
+        @if (chart.points.length > 0) {
+            <div class="chart-shell">
+                <svg
+                    class="lap-chart"
+                    [attr.viewBox]="chartViewBox"
+                    role="img"
+                    aria-labelledby="lap-progression-title lap-progression-description"
+                >
+                    <desc id="lap-progression-description">
+                        A line chart showing lap time progression. Purple marks the fastest valid
+                        lap and hollow points mark invalid laps.
+                    </desc>
+
+                    @for (tick of chart.ticks; track tick.y) {
+                        <line
+                            class="chart-grid-line"
+                            x1="92"
+                            x2="972"
+                            [attr.y1]="tick.y"
+                            [attr.y2]="tick.y"
+                        />
+                        <text class="chart-axis-label chart-y-label" x="78" [attr.y]="tick.y + 5">
+                            {{ tick.label }}
+                        </text>
+                    }
+
+                    <polyline class="chart-line" [attr.points]="chart.linePoints" />
+
+                    @for (point of chart.points; track point.label) {
+                        <circle
+                            class="chart-point"
+                            [class.fastest]="point.isFastest"
+                            [class.invalid]="!point.isValid"
+                            [attr.cx]="point.x"
+                            [attr.cy]="point.y"
+                            r="7"
+                            tabindex="0"
+                            [attr.aria-label]="point.label"
+                        >
+                            <title>{{ point.label }}</title>
+                        </circle>
+                        <text class="chart-axis-label chart-x-label" [attr.x]="point.x" y="338">
+                            {{ point.lapNumber }}
+                        </text>
+                    }
+
+                    <text class="chart-axis-title" x="532" y="358">Lap</text>
+                </svg>
+            </div>
+        } @else {
+            <p class="empty-state font-small text-secondary">No lap times are available.</p>
+        }
+    </section>
+
+    <section class="analysis-section" aria-labelledby="metrics-title">
+        <div class="section-heading">
+            <mat-icon>speed</mat-icon>
+            <h3 id="metrics-title" class="font-main text-no-margin">Performance metrics</h3>
+        </div>
+
+        @if (session.analysisMetrics.length > 0) {
+            <div class="metrics-grid">
+                @for (metric of session.analysisMetrics; track metric.metrics_type) {
+                    <article class="metric-card">
+                        <h4 class="font-small text-no-margin">{{ getMetricLabel(metric) }}</h4>
+                        <strong class="metric-value">{{ formatMetricValue(metric.value) }}</strong>
+                        @if (getMetricDetail(metric); as detail) {
+                            <span class="font-small text-secondary">{{ detail }}</span>
+                        }
+                        <div class="metric-meta font-label text-secondary">
+                            <span>{{ formatConfidence(metric.confidence) }}</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        } @else {
+            <p class="empty-state font-small text-secondary">{{ analysisEmptyMessage }}</p>
+        }
+    </section>
+
+    <section class="analysis-section" aria-labelledby="feedback-title">
+        <div class="section-heading">
+            <mat-icon>auto_awesome</mat-icon>
+            <h3 id="feedback-title" class="font-main text-no-margin">AI insights</h3>
+        </div>
+
+        @if (session.analysisFeedback.length > 0) {
+            <div class="feedback-grid">
+                @for (group of feedbackGroups; track group.key) {
+                    <article class="feedback-card feedback-{{ group.key }}">
+                        <header>
+                            <mat-icon>{{ group.icon }}</mat-icon>
+                            <h4 class="font-main text-no-margin">{{ group.title }}</h4>
+                        </header>
+
+                        @if (group.items.length > 0) {
+                            <ul>
+                                @for (feedback of group.items; track $index) {
+                                    <li>
+                                        <p class="font-small text-no-margin">
+                                            {{ feedback.message }}
+                                        </p>
+                                        @if (feedback.evidence) {
+                                            <p class="feedback-evidence font-label text-secondary">
+                                                {{ feedback.evidence }}
+                                            </p>
+                                        }
+                                        <div class="feedback-meta font-label text-secondary">
+                                            <span>{{ formatConfidence(feedback.confidence) }}</span>
+                                            @if (feedback.corner !== null) {
+                                                <span>Turn {{ feedback.corner }}</span>
+                                            }
+                                            @if (feedback.estimated_time_loss !== null) {
+                                                <span>{{
+                                                    formatTimeLoss(feedback.estimated_time_loss)
+                                                }}</span>
+                                            }
+                                            @if (feedback.severity) {
+                                                <span class="text-capitalize">{{
+                                                    feedback.severity
+                                                }}</span>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        } @else {
+                            <p class="font-small text-secondary">No feedback in this category.</p>
+                        }
+                    </article>
+                }
+            </div>
+        } @else {
+            <p class="empty-state font-small text-secondary">{{ analysisEmptyMessage }}</p>
+        }
+    </section>
+
+    <section class="analysis-section lap-list-section" aria-labelledby="lap-list-title">
+        <div class="section-heading">
+            <mat-icon fontSet="material-icons-outlined">timer</mat-icon>
+            <h3 id="lap-list-title" class="font-main text-no-margin">Lap times</h3>
+        </div>
+
+        @if (orderedLaps.length > 0) {
+            <div class="lap-table-shell">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Lap</th>
+                            <th scope="col">Sector 1</th>
+                            <th scope="col">Sector 2</th>
+                            <th scope="col">Sector 3</th>
+                            <th scope="col">Lap time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (lap of orderedLaps; track lap.id) {
+                            <tr
+                                [class.fastest-lap-row]="isFastestLap(lap)"
+                                [class.invalid-lap-row]="!lap.isValid"
+                                [title]="isFastestLap(lap) ? 'Fastest lap of the session' : ''"
+                            >
+                                <th scope="row">
+                                    <span>{{ lap.lapNumber }}</span>
+                                    @if (!lap.isValid) {
+                                        <span class="invalid-badge">Invalid</span>
+                                    }
+                                </th>
+                                <td [class.fastest-time]="isFastestSector(lap, 'sector1Time')">
+                                    {{ formatTime(lap.sector1Time) }}
+                                </td>
+                                <td [class.fastest-time]="isFastestSector(lap, 'sector2Time')">
+                                    {{ formatTime(lap.sector2Time) }}
+                                </td>
+                                <td [class.fastest-time]="isFastestSector(lap, 'sector3Time')">
+                                    {{ formatTime(lap.sector3Time) }}
+                                </td>
+                                <td [class.fastest-time]="isFastestLap(lap)">
+                                    {{ formatTime(lap.lapTime) }}
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        } @else {
+            <p class="empty-state font-small text-secondary">
+                No laps were found for this session.
+            </p>
+        }
+    </section>
+</article>

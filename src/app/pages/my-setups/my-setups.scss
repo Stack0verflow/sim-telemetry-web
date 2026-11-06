@@ -1,0 +1,220 @@
+@use '../../../utilities/style-definitions.scss';
+
+:host {
+    display: block;
+}
+
+.my-setups-page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+.page-header {
+    padding: clamp(30px, 5vw, 70px) 0 clamp(10px, 2vw, 20px);
+
+    h1, p {
+        margin-top: 0;
+    }
+
+    h1 {
+        margin-bottom: 8px;
+        line-height: 1;
+    }
+
+    .page-description {
+        max-width: 800px;
+        margin-bottom: 0;
+        line-height: 1.5;
+    }
+}
+
+.mobile-filter-trigger,
+.filter-panel-close,
+.filter-backdrop {
+    display: none;
+}
+
+.filter-panel,
+.filter-panel app-filter-card {
+    display: block;
+}
+
+.results-heading {
+    margin: clamp(20px, 3vw, 30px) 0 15px;
+    gap: 20px;
+
+    .result-count {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border-radius: style-definitions.$standard-border-radius;
+        background-color: style-definitions.$theme-level-3;
+    }
+}
+
+.setup-list {
+    margin-bottom: 20px;
+
+    .setup-link {
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+        border: 2px solid transparent !important;
+        border-radius: style-definitions.$standard-border-radius;
+
+        &:hover {
+            border-color: style-definitions.$main-color !important;
+        }
+
+        &:focus-visible {
+            outline: 3px solid style-definitions.$main-color;
+            outline-offset: 3px;
+        }
+    }
+
+    app-card {
+        display: grid;
+        height: 100%;
+        min-width: 0;
+
+        .setup-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .setup-metadata {
+            display: grid;
+            margin: 20px 0 0;
+
+            > div {
+                padding: 12px 0;
+                border-top: 1px solid style-definitions.$theme-level-4;
+            }
+
+            dt, dd {
+                margin: 0;
+                line-height: 1.3;
+            }
+
+            dd {
+                min-width: 0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                overflow-wrap: anywhere;
+            }
+
+            .visibility-icon.public {
+                color: style-definitions.$green;
+            }
+        }
+    }
+}
+
+.status-card {
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+    background-color: style-definitions.$theme-level-2;
+
+    h2, p {
+        margin-top: 0;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+        line-height: 1.4;
+    }
+}
+
+.status-card-error {
+    border-color: color-mix(in srgb, #{style-definitions.$red} 55%, transparent);
+}
+
+/* media queries */
+@media (max-width: 700px) {
+    .page-header {
+        padding-top: 20px;
+        text-align: center;
+    }
+
+    .results-heading {
+        align-items: flex-start !important;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mobile-filter-trigger {
+        display: flex;
+        width: 100%;
+        min-height: 44px;
+        margin-top: style-definitions.$small-card-padding;
+        border-radius: style-definitions.$standard-border-radius;
+        background-color: style-definitions.$main-color !important;
+        color: style-definitions.$text-on-accent-color !important;
+
+        &:hover {
+            background-color: style-definitions.$main-color-hover !important;
+        }
+    }
+
+    .filter-backdrop {
+        position: fixed;
+        z-index: 1100;
+        inset: 0;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        background-color: color-mix(in srgb, #{style-definitions.$theme-level-1} 65%, transparent);
+        transition:
+            opacity 0.2s ease,
+            visibility 0s linear 0.2s;
+        pointer-events: none;
+        touch-action: none;
+
+        &.is-open {
+            visibility: visible;
+            opacity: 1;
+            transition-delay: 0s;
+            pointer-events: auto;
+        }
+    }
+
+    .filter-panel {
+        position: fixed;
+        z-index: 1200;
+        top: 0;
+        right: 0;
+        width: min(90vw, 420px);
+        height: 100dvh;
+        padding: 0 10px style-definitions.$small-card-padding;
+        overflow-x: hidden;
+        overflow-y: auto;
+        visibility: hidden;
+        background-color: style-definitions.$theme-level-1;
+        box-shadow: -16px 0 40px color-mix(in srgb, #{style-definitions.$theme-level-1} 55%, transparent);
+        transform: translateX(100%);
+        transition:
+            transform 0.25s ease,
+            visibility 0s linear 0.25s;
+
+        &.is-open {
+            visibility: visible;
+            transform: translateX(0);
+            transition-delay: 0s;
+        }
+
+        .filter-panel-close.mat-mdc-button-base {
+            position: absolute;
+            z-index: 1;
+            top: 25px;
+            right: 25px;
+            display: inline-flex;
+            color: style-definitions.$text-main-color;
+        }
+    }
+
+    .setup-metadata > div {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+}

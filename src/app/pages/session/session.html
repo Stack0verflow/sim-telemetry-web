@@ -1,0 +1,161 @@
+<article class="session-page text-main" aria-labelledby="session-page-title">
+    <header class="page-header">
+        <h1 id="session-page-title" class="font-h1">Session details</h1>
+    </header>
+
+    @if (pageState().status === 'loading') {
+        <section class="status-card" aria-live="polite">
+            <h2 class="font-h2">Loading session</h2>
+            <p class="font-small text-secondary">Collecting session details and analysis...</p>
+        </section>
+    } @else if (pageState().status === 'not-found') {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Session not found</h2>
+            <p class="font-small text-secondary">
+                This session may have been removed or is not publicly available.
+            </p>
+            <a class="status-action font-small text-bold" href="/my-sessions">Back to My Sessions</a>
+        </section>
+    } @else if (pageState().status === 'error') {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Session could not be loaded</h2>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+            <a class="status-action font-small text-bold" href="/my-sessions">Back to My Sessions</a>
+        </section>
+    } @else if (session(); as session) {
+        <div class="session-layout">
+            <aside class="metadata-column" aria-labelledby="session-metadata-title">
+                <app-card customClassList="session-detail-metadata-card margin-0" cardHeaderCustomClassList="flex-row space-between">
+                    <ng-container card-header>
+                        <div class="metadata-heading">
+                            @if (session.trackCountry) {
+                                <img
+                                    [src]="'/country-flags/wide/' + session.trackCountry + '.svg'"
+                                    alt="{{ session.trackDisplayName }} icon"
+                                    height="18"
+                                    width="24"
+                                />
+                            }
+                            <h2 id="session-metadata-title" class="font-h2 text-no-margin">
+                                {{ session.trackDisplayName }}
+                            </h2>
+                        </div>
+                        <div class="header-icons">
+                            @if (isOwnSession()) {
+                                <mat-icon class="icon-yellow" title="Own session">verified</mat-icon>
+                            }
+                            <mat-icon
+                                class="visibility-icon"
+                                [class.public]="session.isPublic"
+                                [title]="session.isPublic ? 'Public session' : 'Private session'"
+                                fontSet="material-icons-outlined"
+                            >
+                                {{ session.isPublic ? 'public' : 'lock' }}
+                            </mat-icon>
+                        </div>
+                    </ng-container>
+
+                    <dl class="session-metadata grid-4-cols margin-bottom-0 margin-top-20">
+                        <div>
+                            <dt class="font-label text-secondary">Shared by</dt>
+                            <dd class="font-small">
+                                <img src="/profile-default.png" alt="" width="24" />
+                                {{ session.username }}{{ isOwnSession() ? ' (You)' : '' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Game</dt>
+                            <dd class="font-small">
+                                @if (session.gameAbbreviation) {
+                                    <img
+                                        [src]="'/game-icons/' + session.gameAbbreviation + '.png'"
+                                        alt="{{ session.gameName }} icon"
+                                        width="24"
+                                    />
+                                }
+                                {{ session.gameName }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Car</dt>
+                            <dd class="font-small">{{ session.carName }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Session type</dt>
+                            <dd class="font-small">{{ session.sessionModeLabel }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Length</dt>
+                            <dd class="font-small">{{ session.lengthLabel }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Total laps</dt>
+                            <dd class="font-small">{{ session.lapCount }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Conditions</dt>
+                            <dd class="font-small text-capitalize">
+                                <mat-icon>{{ session.conditionsIcon }}</mat-icon>
+                                {{ session.conditionsName }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Average temperature</dt>
+                            <dd class="font-small">{{ session.averageTemperatureLabel }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Start time</dt>
+                            <dd class="font-small">
+                                <time [attr.datetime]="session.startedAt">
+                                    {{ session.startedAtLabel }}
+                                </time>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">End time</dt>
+                            <dd class="font-small">
+                                <time [attr.datetime]="session.endedAt">
+                                    {{ session.endedAtLabel }}
+                                </time>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Visibility</dt>
+                            <dd class="font-small">
+                                <mat-icon
+                                    class="visibility-icon"
+                                    [class.public]="session.isPublic"
+                                    [title]="session.isPublic ? 'Public session' : 'Private session'"
+                                    fontSet="material-icons-outlined"
+                                >
+                                    {{ session.isPublic ? 'public' : 'lock' }}
+                                </mat-icon>
+                                {{ session.isPublic ? 'Public' : 'Private' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="font-label text-secondary">Analysis</dt>
+                            <dd class="font-small text-capitalize">
+                                {{ session.analysisStatus || 'Not available' }}
+                                @if (session.analysisGeneratedAtLabel) {
+                                    <span class="analysis-date text-secondary">
+                                        {{ session.analysisGeneratedAtLabel }}
+                                    </span>
+                                }
+                            </dd>
+                        </div>
+                    </dl>
+                </app-card>
+            </aside>
+
+            <section class="session-analysis" aria-label="Session analysis">
+                <app-session-card
+                    [session]="session"
+                    [isOwnSession]="isOwnSession()"
+                    (toggleVisibility)="toggleSessionVisibility()"
+                    (deleteAction)="deleteSession()"
+                />
+            </section>
+        </div>
+    }
+</article>

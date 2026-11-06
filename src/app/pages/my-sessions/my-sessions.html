@@ -1,0 +1,211 @@
+<article class="my-sessions-page text-main">
+    <header class="page-header">
+        <h1 class="font-h1">My Sessions</h1>
+        <p class="page-description font-main text-secondary">
+            Browse the sessions synchronized to your account
+        </p>
+    </header>
+
+    @if (isLoading()) {
+        <section class="status-card" aria-live="polite">
+            <h2 class="font-h2">Loading your sessions</h2>
+            <p class="font-small text-secondary">Collecting your synchronized sessions...</p>
+        </section>
+    } @else if (hasLoadError()) {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Sessions could not be loaded</h2>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+        </section>
+    } @else {
+        <div class="filter-controls">
+            <button
+                #filterToggle
+                mat-flat-button
+                type="button"
+                class="mobile-filter-trigger"
+                aria-controls="my-session-filter-panel"
+                [attr.aria-expanded]="isFilterMenuOpen()"
+                (click)="openFilterMenu()"
+            >
+                <mat-icon>filter_list</mat-icon>
+                Filters
+            </button>
+
+            <div
+                class="filter-backdrop"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                aria-hidden="true"
+                (click)="closeFilterMenu()"
+                (wheel)="$event.preventDefault()"
+            ></div>
+
+            <aside
+                id="my-session-filter-panel"
+                class="filter-panel"
+                aria-label="Session filters"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                [attr.role]="isMobileViewport() ? 'dialog' : 'region'"
+                [attr.aria-modal]="isMobileViewport() && isFilterMenuOpen() ? 'true' : null"
+                [attr.aria-hidden]="isMobileViewport() && !isFilterMenuOpen() ? 'true' : null"
+                [cdkTrapFocus]="isMobileViewport() && isFilterMenuOpen()"
+                [cdkTrapFocusAutoCapture]="isMobileViewport() && isFilterMenuOpen()"
+            >
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="filter-panel-close"
+                    aria-label="Close filters"
+                    (click)="closeFilterMenu()"
+                >
+                    <mat-icon>close</mat-icon>
+                </button>
+
+                <app-filter-card
+                    [gameNames]="gameNames()"
+                    [trackNames]="trackNames()"
+                    [carNames]="carNames()"
+                    [conditionNames]="conditionNames()"
+                    (selectedGame)="updateSelectedGame($event)"
+                    (selectedTrack)="updateSelectedTrack($event)"
+                    (selectedCar)="updateSelectedCar($event)"
+                    (selectedConditions)="updateSelectedConditions($event)"
+                />
+            </aside>
+        </div>
+
+        @if (ownSessions().length === 0) {
+            <section class="status-card margin-top-20">
+                <h2 class="font-h2">No sessions available</h2>
+                <p class="font-small text-secondary">Your synchronized sessions will appear here.</p>
+            </section>
+        } @else {
+            <div class="results-heading flex-row align-center space-between">
+                <h2 class="font-h2 text-no-margin">Session list</h2>
+                <span class="result-count font-label text-secondary">
+                    {{ filteredSessions().length }} of {{ ownSessions().length }} sessions
+                </span>
+            </div>
+
+            @if (filteredSessions().length === 0) {
+                <section class="status-card">
+                    <h2 class="font-h2">No matching sessions</h2>
+                    <p class="font-small text-secondary">
+                        Change one or more filters to see additional results.
+                    </p>
+                </section>
+            } @else {
+                <section class="session-list grid-3-cols" aria-label="Your sessions">
+                    @for (session of filteredSessions(); track session.id) {
+                        <a
+                            class="session-link"
+                            [attr.href]="'/session/' + session.id"
+                            [attr.aria-label]="
+                                'View ' +
+                                session.trackDisplayName +
+                                ' session ending at ' +
+                                session.endedAtLabel
+                            "
+                        >
+                            <app-card customClassList="session-metadata-card margin-0">
+                                <ng-container card-header>
+                                    @if (session.trackCountry) {
+                                        <img
+                                            [src]="
+                                                '/country-flags/wide/' +
+                                                session.trackCountry +
+                                                '.svg'
+                                            "
+                                            alt="{{ session.trackDisplayName }} icon"
+                                            height="18"
+                                            width="24"
+                                        />
+                                    }
+                                    <h3 class="track-name font-main text-no-margin">
+                                        {{ session.trackDisplayName }}
+                                    </h3>
+                                </ng-container>
+
+                                <dl class="session-metadata">
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Game</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            @if (session.gameAbbreviation) {
+                                                <img
+                                                    [src]="
+                                                        '/game-icons/' +
+                                                        session.gameAbbreviation +
+                                                        '.png'
+                                                    "
+                                                    alt="{{ session.gameName }} icon"
+                                                    width="24"
+                                                />
+                                            }
+                                            {{ session.gameName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Car</dt>
+                                        <dd class="grid-col-5 font-small">{{ session.carName }}</dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Length</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            {{ session.lengthLabel }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Laps</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            {{ session.lapCount }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">
+                                            Type
+                                        </dt>
+                                        <dd class="grid-col-5 font-small">
+                                            {{ session.sessionModeLabel }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">
+                                            Conditions
+                                        </dt>
+                                        <dd class="grid-col-5 font-small text-capitalize">
+                                            <mat-icon>{{ session.conditionsIcon }}</mat-icon>
+                                            {{ session.conditionsName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">
+                                            Visibility
+                                        </dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <mat-icon
+                                                class="visibility-icon"
+                                                [class.public]="session.isPublic"
+                                                fontSet="material-icons-outlined"
+                                                >{{
+                                                    session.isPublic ? 'public' : 'lock'
+                                                }}</mat-icon
+                                            >
+                                            {{ session.isPublic ? 'Public' : 'Private' }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Ended</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <time [attr.datetime]="session.endedAt">
+                                                {{ session.endedAtLabel }}
+                                            </time>
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </app-card>
+                        </a>
+                    }
+                </section>
+            }
+        }
+    }
+</article>

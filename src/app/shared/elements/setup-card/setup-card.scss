@@ -1,0 +1,148 @@
+@use '../../../../utilities/style-definitions.scss';
+
+:host {
+    display: block;
+    width: min(100%, style-definitions.$setup-card-width);
+    min-width: 0;
+}
+
+.setup-card {
+    background-color: style-definitions.$theme-level-3;
+    padding: style-definitions.$small-card-padding;
+    border-radius: style-definitions.$standard-border-radius;
+    border: 1px style-definitions.$theme-level-5 solid;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: style-definitions.$setup-card-width;
+}
+
+.setup-card-header {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+
+    section {
+        display: flex;
+
+        &.title-section {
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+
+            div {
+                display: flex;
+                min-width: 0;
+                align-items: center;
+                column-gap: 10px;
+            }
+
+            h2 {
+                overflow-wrap: anywhere;
+            }
+
+            .icons {
+                column-gap: 10px;
+                margin-left: auto;
+                justify-content: flex-end;
+                flex-wrap: wrap;
+
+                mat-icon {
+                    color: style-definitions.$theme-level-7;
+                }
+
+                button:is(:hover, :focus-visible) mat-icon {
+                    color: style-definitions.$main-color-hover;
+                }
+
+                .visibility-icon-current.public {
+                    color: style-definitions.$green;
+                }
+
+                .visibility-icon-action {
+                    display: none;
+                }
+
+                .visibility-button:is(:hover, :focus-visible) {
+                    .visibility-icon-current {
+                        display: none;
+                    }
+
+                    .visibility-icon-action {
+                        display: inline-block;
+                    }
+                }
+            }
+
+            .favorite mat-icon {
+                color: style-definitions.$main-color;
+            }
+
+            .comparing mat-icon {
+                color: style-definitions.$yellow;
+            }
+
+            .change-setup-button {
+                color: style-definitions.$text-main-color;
+
+                &:hover {
+                    background-color: style-definitions.$theme-level-5 !important;
+                }
+            }
+        }
+
+        &.tags-section {
+            display: flex;
+            column-gap: 10px;
+            row-gap: 10px;
+            flex-wrap: wrap;
+
+            div {
+                min-width: 0;
+                background-color: style-definitions.$theme-level-2;
+                padding: calc(style-definitions.$small-card-padding / 4) calc(style-definitions.$small-card-padding / 2);
+                border-radius: style-definitions.$standard-border-radius;
+                border: 1px style-definitions.$theme-level-5 solid;
+
+                span {
+                    overflow-wrap: anywhere;
+                }
+            }
+        }
+    }
+}
+
+.setup-card-content {
+    margin-top: style-definitions.$small-card-padding;
+
+    mat-expansion-panel {
+        border-top: 1px style-definitions.$theme-level-5 solid;
+        border-radius: 0;
+    }
+
+    .expansion-panel-content {
+        display: flex;
+        flex-direction: column;
+        row-gap: 5px;
+    }
+
+    .setup-values {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+
+        span:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        span:last-child {
+            flex: 0 0 auto;
+            text-align: right;
+        }
+    }
+
+    .value-different {
+        color: style-definitions.$main-color;
+    }
+}

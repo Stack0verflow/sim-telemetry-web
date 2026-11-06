@@ -1,0 +1,46 @@
+<div class="selector">
+    @if (labelText) {
+        <h2 class="font-small text-secondary">{{ labelText }}</h2>
+    }
+    <div
+        class="selector-header"
+        role="button"
+        [attr.tabindex]="disabled ? -1 : 0"
+        aria-haspopup="listbox"
+        [attr.aria-disabled]="disabled"
+        [attr.aria-expanded]="isOpen"
+        [class.disabled]="disabled"
+        (click)="toggleDropdown()"
+        (keydown.enter)="toggleDropdown()"
+        (keydown.space)="toggleDropdown(); $event.preventDefault()"
+    >
+        <span class="font-label text-bold">{{ (selectedOption || placeholder) | capitalize }}</span>
+        @if (isOpen) {
+            <mat-icon>keyboard_arrow_up</mat-icon>
+        } @else {
+            <mat-icon>keyboard_arrow_down</mat-icon>
+        }
+    </div>
+
+    @if (isOpen) {
+        <div class="dropdown">
+            @for (option of getOptions(); track $index) {
+                <div
+                    class="option"
+                    role="option"
+                    tabindex="0"
+                    [attr.aria-selected]="option === selectedOption"
+                    [class.selected]="option === selectedOption"
+                    (click)="selectOption(option)"
+                    (keydown.enter)="selectOption(option)"
+                    (keydown.space)="selectOption(option); $event.preventDefault()"
+                >
+                    <span class="font-label">{{ option | capitalize }}</span>
+                    @if (option === selectedOption) {
+                        <mat-icon>check</mat-icon>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

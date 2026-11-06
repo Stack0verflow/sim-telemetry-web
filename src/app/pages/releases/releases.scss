@@ -1,0 +1,126 @@
+@use '../../../utilities/style-definitions.scss';
+
+:host {
+    display: block;
+}
+
+.releases-page {
+    width: min(100%, 1100px);
+    margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+p {
+    line-height: 1.55;
+}
+
+.page-hero {
+    padding: clamp(45px, 7vw, 95px) 0 clamp(20px, 5vw, 50px);
+}
+
+.eyebrow {
+    margin-bottom: 16px;
+}
+
+.release-card {
+    padding: clamp(20px, 5vw, 50px);
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+}
+
+.release-header {
+    align-items: flex-start;
+    gap: 10px;
+
+    h2, p {
+        margin: 0;
+    }
+}
+
+.status-badge {
+    padding: 6px 10px;
+    color: style-definitions.$text-accent-color;
+    border-radius: style-definitions.$standard-border-radius;
+    background: color-mix(in srgb, #{style-definitions.$main-color} 14%, transparent);
+    text-transform: uppercase;
+}
+
+.release-note {
+    margin-top: 20px;
+    padding: 30px;
+    border-left: 3px solid style-definitions.$main-color;
+    background-color: style-definitions.$theme-level-3;
+
+    h3 {
+        margin-bottom: 12px;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+li {
+        margin-bottom: 6px;
+    }
+
+.data-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid style-definitions.$theme-level-4;
+    border-radius: style-definitions.$standard-border-radius;
+
+    &:focus-visible {
+        outline: 3px solid style-definitions.$main-color;
+        outline-offset: 4px;
+    }
+}
+
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+
+    caption {
+        padding: 25px 28px;
+        border-bottom: 1px solid style-definitions.$theme-level-4;
+    }
+
+    th, td {
+        padding: 18px 22px;
+        text-align: left;
+        border-bottom: 1px solid style-definitions.$theme-level-4;
+    }
+
+    td {
+        color: style-definitions.$text-secondary-color;
+    }
+
+    thead {
+        color: style-definitions.$text-secondary-color;
+        background-color: style-definitions.$theme-level-3;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .page-hero {
+        padding-top: 30px;
+    }
+
+    .release-header div {
+        flex-direction: column;
+    }
+
+    .release-note {
+        padding: 20px;
+    }
+}

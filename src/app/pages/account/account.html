@@ -1,1 +1,249 @@
-<p>account works!</p>
+<article class="account-page text-main" aria-labelledby="account-title">
+    <h1 id="account-title" class="font-h3 text-center">Welcome back, {{ user()?.username }}!</h1>
+
+    <section class="profile-card bg-2" aria-label="Account profile">
+        <img
+            class="profile-picture"
+            src="profile-default.png"
+            alt="Profile picture"
+            width="200"
+            height="200"
+        />
+
+        <div class="profile-content">
+            @if (mode() === 'view') {
+                <dl class="profile-details">
+                    <div>
+                        <dt class="font-label text-secondary">Username</dt>
+                        <dd id="profile-username" class="font-main text-no-margin">
+                            {{ user()?.username }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="font-label text-secondary">Email</dt>
+                        <dd id="profile-email" class="font-main text-no-margin">
+                            {{ user()?.email }}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="profile-actions">
+                    <button
+                        mat-raised-button
+                        class="action-button"
+                        type="button"
+                        (click)="editProfile()"
+                    >
+                        Edit profile
+                    </button>
+                    <button
+                        mat-raised-button
+                        class="action-button"
+                        type="button"
+                        (click)="editPassword()"
+                    >
+                        Change password
+                    </button>
+                    <button
+                        mat-raised-button
+                        class="logout-button"
+                        type="button"
+                        (click)="logout()"
+                    >
+                        Logout
+                    </button>
+                </div>
+            } @else if (mode() === 'profile') {
+                <form
+                    class="account-form"
+                    aria-labelledby="edit-profile-title"
+                    [formGroup]="profileForm"
+                    (ngSubmit)="updateProfile()"
+                >
+                    <h2 id="edit-profile-title" class="font-main text-no-margin">Edit profile</h2>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Username</mat-label>
+                        <input matInput formControlName="username" autocomplete="username" />
+
+                        @if (profileForm.controls.username.hasError('required')) {
+                            <mat-error>Username is required.</mat-error>
+                        } @else if (profileForm.controls.username.hasError('minlength')) {
+                            <mat-error>Username must be at least 5 characters long.</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" type="email" autocomplete="email" />
+
+                        @if (profileForm.controls.email.hasError('required')) {
+                            <mat-error>Email is required.</mat-error>
+                        } @else if (profileForm.controls.email.hasError('email')) {
+                            <mat-error>Enter a valid email address.</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <div class="flex-row align-center">
+                        <mat-icon class="margin-right-5">info</mat-icon>
+                        <p class="font-label text-no-margin text-secondary">Username must be at least 5 characters long.</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button
+                            mat-raised-button
+                            class="action-button"
+                            type="button"
+                            [disabled]="isSubmitting()"
+                            (click)="cancelEdit()"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            mat-raised-button
+                            class="save-button"
+                            type="submit"
+                            [disabled]="profileForm.invalid || !isProfileChanged() || isSubmitting()"
+                        >
+                            Save changes
+                        </button>
+                    </div>
+                </form>
+            } @else if (mode() === 'password') {
+                <form
+                    class="account-form"
+                    aria-labelledby="change-password-title"
+                    [formGroup]="passwordForm"
+                    (ngSubmit)="changePassword()"
+                >
+                    <h2 id="change-password-title" class="font-main text-no-margin">
+                        Change password
+                    </h2>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Current password</mat-label>
+                        <input
+                            matInput
+                            formControlName="currentPassword"
+                            [type]="currentPasswordHidden() ? 'password' : 'text'"
+                            autocomplete="current-password"
+                        />
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            type="button"
+                            [attr.aria-label]="
+                                currentPasswordHidden()
+                                    ? 'Show current password'
+                                    : 'Hide current password'
+                            "
+                            [attr.aria-pressed]="!currentPasswordHidden()"
+                            (click)="currentPasswordHidden.update((hidden) => !hidden)"
+                        >
+                            <mat-icon>{{
+                                currentPasswordHidden() ? 'visibility' : 'visibility_off'
+                            }}</mat-icon>
+                        </button>
+
+                        @if (passwordForm.controls.currentPassword.hasError('required')) {
+                            <mat-error>Current password is required.</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>New password</mat-label>
+                        <input
+                            matInput
+                            formControlName="newPassword"
+                            [type]="newPasswordHidden() ? 'password' : 'text'"
+                            autocomplete="new-password"
+                        />
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            type="button"
+                            [attr.aria-label]="
+                                newPasswordHidden() ? 'Show new password' : 'Hide new password'
+                            "
+                            [attr.aria-pressed]="!newPasswordHidden()"
+                            (click)="newPasswordHidden.update((hidden) => !hidden)"
+                        >
+                            <mat-icon>{{
+                                newPasswordHidden() ? 'visibility' : 'visibility_off'
+                            }}</mat-icon>
+                        </button>
+
+                        @if (passwordForm.controls.newPassword.hasError('required')) {
+                            <mat-error>New password is required.</mat-error>
+                        } @else if (passwordForm.controls.newPassword.hasError('minlength')) {
+                            <mat-error>Password must be at least 8 characters long.</mat-error>
+                        } @else if (passwordForm.controls.newPassword.hasError('pattern')) {
+                            <mat-error>Password does not meet the required attributes.</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Confirm new password</mat-label>
+                        <input
+                            matInput
+                            formControlName="passwordConfirmation"
+                            [type]="passwordConfirmationHidden() ? 'password' : 'text'"
+                            autocomplete="new-password"
+                        />
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            type="button"
+                            [attr.aria-label]="
+                                passwordConfirmationHidden()
+                                    ? 'Show confirmation password'
+                                    : 'Hide confirmation password'
+                            "
+                            [attr.aria-pressed]="!passwordConfirmationHidden()"
+                            (click)="passwordConfirmationHidden.update((hidden) => !hidden)"
+                        >
+                            <mat-icon>{{
+                                passwordConfirmationHidden() ? 'visibility' : 'visibility_off'
+                            }}</mat-icon>
+                        </button>
+
+                        @if (passwordForm.controls.passwordConfirmation.hasError('required')) {
+                            <mat-error>Password confirmation is required.</mat-error>
+                        } @else if (
+                            passwordForm.controls.passwordConfirmation.hasError('passwordMismatch')
+                        ) {
+                            <mat-error>Passwords do not match.</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <div class="flex-row align-center">
+                        <mat-icon class="margin-right-5">info</mat-icon>
+                        <p class="password-hint font-label text-no-margin text-secondary">
+                            Password must contain at least one lowercase letter, one uppercase letter, one number and one special character.
+                        </p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button
+                            mat-button
+                            class="action-button"
+                            type="button"
+                            [disabled]="isSubmitting()"
+                            (click)="cancelEdit()"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            mat-flat-button
+                            class="save-button"
+                            type="submit"
+                            [disabled]="passwordForm.invalid || isSubmitting()"
+                        >
+                            Change password
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</article>

@@ -1,1 +1,126 @@
-<p>supported-content works!</p>
+<article class="supported-content-page text-main">
+    <header class="page-hero">
+        <p class="eyebrow font-main text-accent text-bold">Compatibility catalogue</p>
+        <h1 class="font-xxl margin-bottom-25">Supported content</h1>
+        <p class="font-main text-secondary margin-bottom-30">
+            Explore the track layouts and cars currently recognized by Sim Telemetry. This catalogue is updated
+            whenever new content is supported by the desktop app, so check this list from time to time.
+        </p>
+
+        <dl class="header-grid grid-4-cols">
+            <div class="summary-card">
+                <dt class="font-label text-secondary">Track layouts</dt>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalTrackLayouts() }}</dd>
+            </div>
+            <div class="summary-card">
+                <dt class="font-label text-secondary">Track maps</dt>
+                <dd class="font-h1 text-accent text-bold text-center">{{ trackLayoutsWithMaps().length }}</dd>
+            </div>
+            <div class="summary-card">
+                <dt class="font-small text-secondary">Cars</dt>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalCars() }}</dd>
+            </div>
+            <div class="summary-card">
+                <dt class="font-small text-secondary">Car classes</dt>
+                <dd class="font-h1 text-accent text-bold text-center">{{ totalCarClasses() }}</dd>
+            </div>
+        </dl>
+    </header>
+
+    <section class="content-section" aria-labelledby="tracks-title">
+        <header class="section-heading">
+            <h2 id="tracks-title" class="font-xl">Track layouts</h2>
+            <p class="font-main text-secondary">
+                These are the track layouts that have visual map support, followed by every additional supported circuit.
+                All {{ totalTrackLayouts() }} track layouts are supported and recognized by the telemetry recording system,
+                including those without track maps, however they may lack some visual representation.
+            </p>
+        </header>
+
+        <div class="subsection-heading flex-row align-center space-between">
+            <h3 class="font-h2">Available track maps</h3>
+            <span class="count-badge font-label text-secondary">
+                {{ trackLayoutsWithMaps().length }} layouts
+            </span>
+        </div>
+
+        <div class="grid-5-cols track-map-grid">
+            @for (track of trackLayoutsWithMaps(); track track.name) {
+                <figure class="track-card">
+                    <img
+                        class="track-country-flag"
+                        [src]="getCountryFlagPath(track.country, false) | convertToPath"
+                        [alt]="track.country + ' flag'"
+                        aria-hidden="true"
+                        width="512"
+                        height="512"
+                        loading="lazy"
+                    />
+                    <img
+                        class="track-layout-image"
+                        [src]="track.imagePath"
+                        [alt]="track.name + ' track layout'"
+                        width="512"
+                        height="300"
+                        loading="lazy"
+                    />
+                    <figcaption class="font-h3 text-bold text-center margin-top-20">
+                        {{ track.name }}
+                    </figcaption>
+                </figure>
+            }
+        </div>
+
+        <div class="margin-top-50">
+            <div class="subsection-heading flex-row align-center space-between">
+                <h3 class="font-h2">Additional supported layouts</h3>
+                <span class="count-badge font-label text-secondary">
+                    {{ remainingTrackLayouts().length }} layouts
+                </span>
+            </div>
+
+            <ul class="name-list track-name-list grid-5-cols">
+                @for (track of remainingTrackLayouts(); track track) {
+                    <li class="font-small bg-2">
+                        <img
+                            [src]="getCountryFlagPath(track.country) | convertToPath"
+                            [alt]="track.country + ' flag'"
+                            height="25"
+                            width="25"
+                            loading="lazy"
+                        />
+                        {{ track.name }}
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="cars-title">
+        <header class="section-heading">
+            <h2 id="cars-title" class="font-xl">Cars by class</h2>
+            <p class="font-main text-secondary">
+                Browse every supported car grouped by its class.
+            </p>
+        </header>
+
+        <div class="car-class-list">
+            @for (carClass of carClasses(); track carClass.name) {
+                <article class="car-class-card bg-2">
+                    <header class="car-class-heading flex-row align-center space-between">
+                        <h3 class="font-h2">{{ carClass.name }}</h3>
+                        <span class="count-badge font-label text-secondary">
+                            {{ carClass.cars.length }} cars
+                        </span>
+                    </header>
+
+                    <ul class="name-list car-list grid-5-cols">
+                        @for (car of carClass.cars; track car) {
+                            <li class="font-small bg-3">{{ car }}</li>
+                        }
+                    </ul>
+                </article>
+            }
+        </div>
+    </section>
+</article>

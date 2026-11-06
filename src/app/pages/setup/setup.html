@@ -1,0 +1,109 @@
+<article class="setup-page text-main" aria-labelledby="setup-page-title">
+    <header class="page-header">
+        <h1 id="setup-page-title" class="font-h1">Setup details</h1>
+    </header>
+
+    @if (pageState().status === 'loading') {
+        <section class="status-card" aria-live="polite">
+            <h2 class="font-h2">Loading setup</h2>
+            <p class="font-small text-secondary">Collecting setup details...</p>
+        </section>
+    } @else if (pageState().status === 'not-found') {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Setup not found</h2>
+            <p class="font-small text-secondary">
+                This setup may have been removed or is not publicly available.
+            </p>
+            <a class="status-action font-small text-bold" href="/setups">Back to Setup Hub</a>
+        </section>
+    } @else if (pageState().status === 'error') {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Setup could not be loaded</h2>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+            <a class="status-action font-small text-bold" href="/setups">Back to Setup Hub</a>
+        </section>
+    } @else if (setup(); as setup) {
+        <div class="setup-layout">
+            <aside class="metadata-column" aria-labelledby="setup-metadata-title">
+                <app-card customClassList="setup-detail-metadata-card" cardHeaderCustomClassList="flex-row space-between">
+                    <ng-container card-header>
+                        <h2 id="setup-metadata-title" class="font-h2 text-no-margin">{{ setup.name }}</h2>
+                        <div class="header-icons">
+                        @if (isSetupFavorite()) {
+                            <mat-icon class="icon-red" title="Favorite">favorite</mat-icon>
+                        }
+                        @if (isOwnSetup()) {
+                            <mat-icon class="icon-yellow" title="Own setup">verified</mat-icon>
+                        }
+                    </div>
+                    </ng-container>
+
+                    <dl class="setup-metadata">
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Shared by</dt>
+                            <dd class="setup-owner grid-col-5 font-small">
+                                <img [src]="'/profile-default.png'" alt="{{ setup.username }} icon" width="24">
+                                {{ setup.username }}{{ isOwnSetup() ? ' (You)' : '' }}
+                            </dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Game</dt>
+                            <dd class="grid-col-5 font-small">
+                                <img [src]="'/game-icons/' + setup.gameAbbreviation + '.png'" alt="{{ setup.gameName }} icon" width="24">
+                                {{ setup.gameName }}
+                            </dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Track</dt>
+                            <dd class="grid-col-5 font-small">
+                                <img [src]="'/country-flags/wide/' + setup.trackCountry + '.svg'" alt="{{ setup.trackName }} icon" height="18" width="24">
+                                {{ setup.trackName }}
+                            </dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Car</dt>
+                            <dd class="grid-col-5 font-small">{{ setup.carName }}</dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Conditions</dt>
+                            <dd class="grid-col-5 font-small text-capitalize">
+                                <mat-icon>{{ setup.conditionsIcon }}</mat-icon>
+                                {{ setup.conditionsName }}
+                            </dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Created</dt>
+                            <dd class="grid-col-5 font-small">
+                                <time [attr.datetime]="setup.createdAt">{{ setup.createdAtLabel }}</time>
+                            </dd>
+                        </div>
+                        <div class="grid-7-cols">
+                            <dt class="grid-col-2 font-label text-secondary">Last updated</dt>
+                            <dd class="grid-col-5 font-small">
+                                <time [attr.datetime]="setup.lastUpdatedAt">{{ setup.lastUpdatedAtLabel }}</time>
+                            </dd>
+                        </div>
+                    </dl>
+                </app-card>
+            </aside>
+
+            <section class="setup-configuration" aria-label="Setup configuration">
+                <app-setup-card
+                    [setup]="setup"
+                    [favoriteSetups]="favoriteSetups()"
+                    [setupsToCompare]="setupsToCompare()"
+                    [gameName]="setup.gameName"
+                    [trackName]="setup.trackName"
+                    [carName]="setup.carName"
+                    [showBackButton]="false"
+                    [isOwnSetup]="isOwnSetup()"
+                    [showTags]="false"
+                    (toggleVisibility)="toggleSetupVisibility()"
+                    (updateFavoriteStatus)="updateFavoriteSetups($event)"
+                    (updateCompareStatus)="updateSetupsToCompare($event)"
+                    (deleteAction)="deleteSetup()"
+                />
+            </section>
+        </div>
+    }
+</article>

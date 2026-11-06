@@ -1,4 +1,4 @@
-@use 'app/utilities/style-definitions.scss';
+@use 'utilities/style-definitions.scss';
 @use '@angular/material' as mat;
 
 $directions: top, right, bottom, left;
@@ -136,7 +136,7 @@ app-menu {
     transform: translateX(-50%);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
     app-menu {
         top: 10px;
         max-width: calc(100% - 20px);
@@ -146,6 +146,71 @@ app-menu {
 img,
 nav {
     user-select: none;
+}
+
+/* Checkbox styling */
+:root {
+    @include mat.checkbox-overrides((
+        selected-icon-color: style-definitions.$main-color,
+        selected-hover-icon-color: style-definitions.$main-color,
+        selected-focus-icon-color: style-definitions.$main-color,
+        selected-hover-state-layer-color: style-definitions.$theme-level-6,
+        unselected-hover-state-layer-color: style-definitions.$theme-level-6,
+        selected-focus-state-layer-color: style-definitions.$theme-level-6,
+        unselected-focus-state-layer-color: style-definitions.$theme-level-6,
+        selected-checkmark-color: style-definitions.$text-on-accent-color,
+        selected-pressed-state-layer-color: style-definitions.$theme-level-6,
+        unselected-pressed-state-layer-color: style-definitions.$theme-level-6
+    ));
+}
+
+/* Snackbar styling */
+.snackbar-info {
+    background-color: style-definitions.$secondary-color !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$secondary-color !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
+.snackbar-success {
+    background-color: style-definitions.$green !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$green !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
+.snackbar-error {
+    background-color: style-definitions.$dark-red !important;
+    color: style-definitions.$text-on-accent-color !important;
+    border-radius: 10px;
+
+    .mat-mdc-snack-bar-label, .mat-mdc-snackbar-surface, .mat-mdc-snack-bar-action {
+        background-color: style-definitions.$dark-red !important;
+        color: style-definitions.$text-on-accent-color !important;
+        border-radius: 10px;
+    }
+}
+
+/* Material expansion panel styling */
+:root {
+    @include mat.expansion-overrides((
+        container-background-color: transparent,
+        container-elevation-shadow: 0px,
+    ));
+
+    mat-expansion-panel-header {
+        user-select: none;
+    }
 }
 
 /* Element widths and heights */
@@ -204,7 +269,7 @@ nav {
 }
 
 /* Margins */
-@for $i from 0 through 6 {
+@for $i from 0 through 10 {
     @each $dir in $directions {
         .margin-#{$dir}-#{$i * 5} {
         margin-#{$dir}: $i * 5px !important;
@@ -218,7 +283,7 @@ nav {
 }
 
 /* Paddings */
-@for $i from 0 through 6 {
+@for $i from 0 through 10 {
     @each $dir in $directions {
         .padding-#{$dir}-#{$i * 5} {
         padding-#{$dir}: $i * 5px !important;
@@ -264,6 +329,10 @@ nav {
     font-style: italic;
 }
 
+.text-capitalize {
+    text-transform: capitalize;
+}
+
 .text-main {
     color: style-definitions.$text-main-color;
 }
@@ -278,6 +347,22 @@ nav {
 
 .text-on-accent {
     color: style-definitions.$text-on-accent-color;
+}
+
+.text-link {
+    display: inline-flex;
+    text-decoration-color: style-definitions.$main-color;
+    text-underline-offset: 5px;
+
+    &:hover {
+        color: style-definitions.$text-accent-color;
+    }
+
+    &:focus-visible {
+        outline: 3px solid style-definitions.$main-color;
+        outline-offset: 4px;
+        border-radius: 3px;
+    }
 }
 
 /* Font sizes */
@@ -310,7 +395,7 @@ nav {
 }
 
 /* Grid styles (Desktop) */
-@for $i from 1 through 6 {
+@for $i from 1 through 10 {
     .grid-#{$i}-cols {
         display: grid;
         grid-template-columns: repeat($i, 1fr);
@@ -323,7 +408,7 @@ nav {
 }
 
 /* Grid column styles (Desktop) */
-@for $i from 1 through 6 {
+@for $i from 1 through 10 {
     .grid-col-#{$i} {
         grid-column: span $i;
     }
@@ -331,6 +416,12 @@ nav {
 
 /* Grid styles (laptop L) */
 @media (max-width: 1440px) {
+    .grid-10-cols, .grid-9-cols {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .grid-8-cols, .grid-7-cols {
+        grid-template-columns: repeat(4, 1fr);
+    }
     .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(3, 1fr);
     }
@@ -346,7 +437,12 @@ nav {
 
 /* Grid column styles (Laptop L) */
 @media (max-width: 1440px) {
-    .grid-col-6, .grid-col-5 {
+    .grid-col-10,
+    .grid-col-9,
+    .grid-col-8,
+    .grid-col-7,
+    .grid-col-6,
+    .grid-col-5 {
         grid-column: span 4;
     }
 
@@ -357,7 +453,111 @@ nav {
 
 /* Grid styles (laptop) */
 @media (max-width: 1024px) {
-    .grid-6-cols, .grid-5-cols {
+    .grid-col-10, .grid-col-9 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .grid-col-8, .grid-col-7, .grid-6-cols, .grid-5-cols {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* Grid styles (mobile) */
+@media (max-width: 700px) {
+    .grid-4-cols, .grid-3-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Authentication pages */
+.auth-page {
+    display: grid;
+    width: min(100%, 1440px);
+    min-height: calc(
+        100dvh -
+            (
+                (style-definitions.$main-component-padding * 2) +
+                    style-definitions.$menu-top-height + style-definitions.$menu-top-offset
+            )
+    );
+    margin: 0 auto;
+    padding: clamp(20px, 5vw, 60px) 0;
+    place-items: center;
+
+    .auth-card {
+        width: min(100%, 600px);
+        padding: clamp(20px, 5vw, 40px);
+        border: 1px solid style-definitions.$theme-level-4;
+        border-radius: style-definitions.$standard-border-radius;
+        box-shadow: 0 20px 50px color-mix(in srgb, #{style-definitions.$theme-level-1} 35%, transparent);
+
+        --mat-form-field-outlined-caret-color: #{style-definitions.$main-color};
+        --mat-form-field-outlined-focus-label-text-color: #{style-definitions.$main-color};
+        --mat-form-field-outlined-focus-outline-color: #{style-definitions.$main-color};
+
+        .auth-card-header {
+            margin-bottom: 30px;
+
+            h1 {
+                margin: 0 0 14px;
+                line-height: 1.1;
+            }
+
+            p:last-child {
+                margin-bottom: 0;
+                line-height: 1.5;
+            }
+
+            .auth-eyebrow {
+                margin: 0 0 10px;
+            }
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+            mat-form-field {
+                width: 100%;
+            }
+
+            .auth-submit.mat-mdc-button-base {
+                min-height: 50px;
+                margin-top: 6px;
+                border-radius: style-definitions.$standard-border-radius;
+
+                --mat-button-filled-container-color: #{style-definitions.$main-color};
+                --mat-button-filled-label-text-color: #{style-definitions.$text-on-accent-color};
+                --mat-button-filled-state-layer-color: #{style-definitions.$text-on-accent-color};
+
+                &:hover {
+                    --mat-button-filled-container-color: #{style-definitions.$main-color-hover};
+                }
+            }
+        }
+
+        .auth-alternate {
+            display: flex;
+            margin: 20px 0 0;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            line-height: 1.5;
+        }
+    }
+}
+
+@media (max-width: 700px) {
+    .auth-page {
+        min-height: auto;
+        padding-top: 20px;
+        padding-bottom: 20px;
+
+        .auth-card {
+            padding-right: 20px;
+            padding-left: 20px;
+        }
+    }
+
 }

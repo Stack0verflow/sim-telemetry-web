@@ -1,0 +1,171 @@
+<article class="my-setups-page text-main">
+    <header class="page-header">
+        <h1 class="font-h1">My Setups</h1>
+        <p class="page-description font-main text-secondary">
+            Browse the car setups synchronized to your account
+        </p>
+    </header>
+
+    @if (isLoading()) {
+        <section class="status-card" aria-live="polite">
+            <h2 class="font-h2">Loading your setups</h2>
+            <p class="font-small text-secondary">Collecting your synchronized setups...</p>
+        </section>
+    } @else if (hasLoadError()) {
+        <section class="status-card status-card-error" role="alert">
+            <h2 class="font-h2">Setups could not be loaded</h2>
+            <p class="font-small text-secondary">Please refresh the page and try again.</p>
+        </section>
+    } @else {
+        <div class="filter-controls">
+            <button
+                #filterToggle
+                mat-flat-button
+                type="button"
+                class="mobile-filter-trigger"
+                aria-controls="my-setup-filter-panel"
+                [attr.aria-expanded]="isFilterMenuOpen()"
+                (click)="openFilterMenu()"
+            >
+                <mat-icon>filter_list</mat-icon>
+                Filters
+            </button>
+
+            <div
+                class="filter-backdrop"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                aria-hidden="true"
+                (click)="closeFilterMenu()"
+                (wheel)="$event.preventDefault()"
+            ></div>
+
+            <aside
+                id="my-setup-filter-panel"
+                class="filter-panel"
+                aria-label="Setup filters"
+                [class.is-open]="isMobileViewport() && isFilterMenuOpen()"
+                [attr.role]="isMobileViewport() ? 'dialog' : 'region'"
+                [attr.aria-modal]="isMobileViewport() && isFilterMenuOpen() ? 'true' : null"
+                [attr.aria-hidden]="isMobileViewport() && !isFilterMenuOpen() ? 'true' : null"
+                [cdkTrapFocus]="isMobileViewport() && isFilterMenuOpen()"
+                [cdkTrapFocusAutoCapture]="isMobileViewport() && isFilterMenuOpen()"
+            >
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="filter-panel-close"
+                    aria-label="Close filters"
+                    (click)="closeFilterMenu()"
+                >
+                    <mat-icon>close</mat-icon>
+                </button>
+
+                <app-filter-card
+                    [gameNames]="gameNames()"
+                    [trackNames]="trackNames()"
+                    [carNames]="carNames()"
+                    [conditionNames]="conditionNames()"
+                    (selectedGame)="updateSelectedGame($event)"
+                    (selectedTrack)="updateSelectedTrack($event)"
+                    (selectedCar)="updateSelectedCar($event)"
+                    (selectedConditions)="updateSelectedConditions($event)"
+                />
+            </aside>
+        </div>
+
+        @if (ownSetups().length === 0) {
+            <section class="status-card margin-top-20">
+                <h2 class="font-h2">No setups available</h2>
+                <p class="font-small text-secondary">Your synchronized setups will appear here.</p>
+            </section>
+        } @else {
+            <div class="results-heading flex-row align-center space-between">
+                <h2 class="font-h2 text-no-margin">Setup list</h2>
+                <span class="result-count font-label text-secondary">
+                    {{ filteredSetups().length }} of {{ ownSetups().length }} setups
+                </span>
+            </div>
+
+            @if (filteredSetups().length === 0) {
+                <section class="status-card">
+                    <h2 class="font-h2">No matching setups</h2>
+                    <p class="font-small text-secondary">Change one or more filters to see additional results.</p>
+                </section>
+            } @else {
+                <section class="setup-list grid-3-cols" aria-label="Your setups">
+                    @for (setup of filteredSetups(); track setup.id) {
+                        <a
+                            class="setup-link"
+                            [attr.href]="'/setup/' + setup.id"
+                            [attr.aria-label]="'View setup ' + setup.name"
+                        >
+                            <app-card customClassList="setup-metadata-card margin-0">
+                                <ng-container card-header>
+                                    <h2 class="setup-name font-main text-no-margin">
+                                        {{ setup.name }}
+                                    </h2>
+                                </ng-container>
+
+                                <dl class="setup-metadata">
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Game</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <img
+                                                [src]="'/game-icons/' + setup.gameAbbreviation + '.png'"
+                                                alt="{{ setup.gameName }} icon"
+                                                width="24"
+                                            >
+                                            {{ setup.gameName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Track</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <img
+                                                [src]="'/country-flags/wide/' + setup.trackCountry + '.svg'"
+                                                alt="{{ setup.trackName }} icon"
+                                                height="18"
+                                                width="24"
+                                            >
+                                            {{ setup.trackName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Car</dt>
+                                        <dd class="grid-col-5 font-small">{{ setup.carName }}</dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Conditions</dt>
+                                        <dd class="grid-col-5 font-small text-capitalize">
+                                            <mat-icon>{{ setup.conditionsIcon }}</mat-icon>
+                                            {{ setup.conditionsName }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Visibility</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <mat-icon
+                                                class="visibility-icon"
+                                                [class.public]="setup.isPublic"
+                                                fontSet="material-icons-outlined"
+                                            >{{ setup.isPublic ? 'public' : 'lock' }}</mat-icon>
+                                            {{ setup.isPublic ? 'Public' : 'Private' }}
+                                        </dd>
+                                    </div>
+                                    <div class="grid-7-cols">
+                                        <dt class="grid-col-2 font-label text-secondary">Last updated</dt>
+                                        <dd class="grid-col-5 font-small">
+                                            <time [attr.datetime]="setup.lastUpdatedAt">
+                                                {{ setup.lastUpdatedAtLabel }}
+                                            </time>
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </app-card>
+                        </a>
+                    }
+                </section>
+            }
+        }
+    }
+</article>
