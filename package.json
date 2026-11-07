@@ -7,7 +7,11 @@
         "build": "ng build",
         "watch": "ng build --watch --configuration development",
         "test": "ng test",
-        "lint": "ng lint"
+        "lint": "ng lint",
+        "e2e": "playwright test",
+        "e2e:headed": "playwright test --headed",
+        "e2e:ui": "playwright test --ui",
+        "e2e:report": "playwright show-report"
     },
     "private": true,
     "dependencies": {
@@ -28,8 +32,11 @@
         "@angular/cli": "^22.1.8",
         "@angular/compiler-cli": "^22.1.0",
         "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.65.0",
         "@types/jasmine": "~6.0.0",
+        "@types/node": "^26.6.6",
         "angular-eslint": "22.5.0",
+        "dotenv": "^18.0.9",
         "eslint": "^10.9.1",
         "jasmine-core": "~6.3.0",
         "karma": "^6.4.4",
