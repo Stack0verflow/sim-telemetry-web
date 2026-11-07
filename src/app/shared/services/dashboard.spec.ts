@@ -333,4 +333,118 @@ describe('Dashboard', () => {
             }),
         );
     });
+
+    it('uses safe display fallbacks for incomplete sessions, setups, and reference data', () => {
+        const unknownLayout: TrackLayout = {
+            id: 'layout-known',
+            trackId: 'track-missing',
+            name: 'Club',
+            length: 1000,
+            turns: 4,
+        };
+        sessionService.getOwnSessions.and.returnValue(
+            of([
+                makeSession({
+                    id: 'session-incomplete',
+                    gameId: 'game-missing',
+                    layoutId: 'layout-known',
+                    carId: 'car-missing',
+                    length: Number.NaN,
+                    isOnline: false,
+                    conditions: '',
+                    laps: [makeLap({ lapTime: Number.NaN })],
+                }),
+                makeSession({
+                    id: 'session-without-layout',
+                    gameId: 'game-missing',
+                    layoutId: 'layout-missing',
+                    carId: 'car-missing',
+                    endedAt: '2026-10-01T11:00:00.000Z',
+                }),
+            ]),
+        );
+        setupService.getOwnSetups.and.returnValue(
+            of([
+                makeSetup({
+                    gameId: 'game-missing',
+                    trackId: 'track-missing',
+                    carId: 'car-missing',
+                    conditions: '',
+                }),
+                makeSetup({ id: 'setup-without-car', carId: null }),
+            ]),
+        );
+        commonService.getAllGames.and.returnValue(of([]));
+        commonService.getAllTracks.and.returnValue(of([]));
+        commonService.getAllTrackLayouts.and.returnValue(of([unknownLayout]));
+        commonService.getAllCars.and.returnValue(of([]));
+        leaderboardService.getOptions.and.returnValue(of({ categories: [] }));
+        let result: DashboardData | undefined;
+
+        service.getDashboardData().subscribe((value) => (result = value));
+
+        expect(result!.allTimeStats.drivingTime).toBe(3600000);
+        expect(result!.recentSessions[0]).toEqual(
+            jasmine.objectContaining({
+                gameName: 'Unknown game',
+                gameAbbreviation: '',
+                trackName: 'Unknown track',
+                trackCountry: '',
+                carName: 'Unknown car',
+                sessionModeLabel: 'Offline Race',
+                conditionsName: 'Not specified',
+                bestLapTime: null,
+                bestLapTimeLabel: '-',
+            }),
+        );
+        expect(result!.recentSessions[1]).toEqual(
+            jasmine.objectContaining({
+                trackName: 'Unknown track',
+                layoutName: 'Unknown layout',
+            }),
+        );
+        expect(result!.recentSetups[0]).toEqual(
+            jasmine.objectContaining({
+                gameName: 'Unknown game',
+                gameAbbreviation: '',
+                trackName: 'Unknown track',
+                trackCountry: '',
+                carName: 'Unknown car',
+                conditionsName: 'Not specified',
+            }),
+        );
+        expect(result!.recentSetups[1].carName).toBe('Not specified');
+        expect(result!.mostDriven).toEqual({
+            game: jasmine.objectContaining({ name: 'Unknown game' }),
+            track: jasmine.objectContaining({ name: 'Unknown track' }),
+            car: jasmine.objectContaining({ name: 'Unknown car' }),
+        });
+        expect(result!.latestSessionLeaderboard).toEqual(
+            jasmine.objectContaining({ carClass: null, category: null, queryParams: null }),
+        );
+    });
+
+    it('breaks equal driving-time ties deterministically', () => {
+        const tiedSessions = [
+            makeSession({
+                id: 'session-zulu',
+                gameId: 'zulu',
+                length: 100,
+                endedAt: '2026-01-01T00:00:00.000Z',
+            }),
+            makeSession({
+                id: 'session-alpha',
+                gameId: 'alpha',
+                length: 100,
+                endedAt: '2026-01-01T00:00:00.000Z',
+            }),
+        ];
+
+        const result = service['findMostDriven'](tiedSessions, ({ gameId }) => ({
+            id: gameId,
+            name: gameId,
+        }));
+
+        expect(result?.id).toBe('alpha');
+    });
 });

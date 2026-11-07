@@ -233,6 +233,18 @@ describe('SessionCard', () => {
         expect(chart.ticks.every(({ y }) => Number.isFinite(y))).toBeTrue();
     });
 
+    it('returns empty summary and chart data when no lap has a usable time', () => {
+        createComponent(
+            makeSession({
+                laps: [makeLap({ lapTime: Number.NaN })],
+                lapCount: 1,
+            }),
+        );
+
+        expect(component['averageLapTime']).toBe('-');
+        expect(component['chart']).toEqual({ points: [], linePoints: '', ticks: [] });
+    });
+
     it('renders metric details and normalizes feedback categories', () => {
         const session = makeSession({
             analysisFeedback: [
@@ -296,6 +308,47 @@ describe('SessionCard', () => {
         ]);
     });
 
+    it('reports failed analysis and safely formats incomplete metric data', () => {
+        createComponent(
+            makeSession({
+                analysisStatus: 'failed',
+                analysisMetrics: [],
+                analysisFeedback: [],
+            }),
+        );
+
+        expect(component['analysisEmptyMessage']).toBe('Session analysis could not be generated.');
+        expect(component['formatMetricValue'](Number.NaN)).toBe('-');
+        expect(
+            component['getMetricDetail']({
+                metrics_type: 'test',
+                value: 0,
+                raw_value: null,
+                unit: null,
+                confidence: 0,
+                sample_count: 0,
+            }),
+        ).toBeNull();
+        expect(
+            component['getMetricDetail']({
+                metrics_type: 'test',
+                value: 0,
+                raw_value: 12,
+                unit: ' ',
+                confidence: 0,
+                sample_count: 0,
+            }),
+        ).toBe('12');
+        expect(component['formatConfidence'](Number.NaN)).toBe('Unknown confidence');
+    });
+
+    it('normalizes weakness and time-loss feedback categories', () => {
+        createComponent();
+
+        expect(component['normalizeFeedbackType']('Weaknesses')).toBe('weakness');
+        expect(component['normalizeFeedbackType']('time loss areas')).toBe('time-loss');
+    });
+
     it('shows owner actions only for owned sessions', () => {
         createComponent(makeSession(), false);
         expect((fixture.nativeElement as HTMLElement).querySelector('.session-actions')).toBeNull();
@@ -327,6 +380,17 @@ describe('SessionCard', () => {
         expect(setInput).toHaveBeenCalledWith('title', 'Delete session');
         expect(toggleVisibility).toHaveBeenCalledOnceWith();
         expect(deleteAction).toHaveBeenCalledOnceWith();
+    });
+
+    it('describes the visibility change for a private session', () => {
+        createComponent(makeSession({ isPublic: false }));
+
+        component['toggleSessionVisibility']();
+
+        expect(setInput).toHaveBeenCalledWith(
+            'description',
+            jasmine.stringMatching(/make this session public.*visible to everyone/),
+        );
     });
 
     it('does not emit actions when confirmation dialogs are cancelled', () => {

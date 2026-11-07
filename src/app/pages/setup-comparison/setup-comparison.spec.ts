@@ -362,6 +362,17 @@ describe('SetupComparison', () => {
         expect(selectorData[1].objects.map(({ id }) => id)).toEqual(['b', 'c', 'd']);
     });
 
+    it('keeps a stored setup selectable when it is no longer in the loaded catalog', () => {
+        const archivedSetup = makeSetup('archived');
+        setStoredSetups([archivedSetup]);
+        createComponent();
+
+        const firstSlot = component['matrixSelectorData']()[0];
+
+        expect(firstSlot.selectedOption).toContain('Setup ARCHIVED');
+        expect(firstSlot.objects.map(({ id }) => id)).toContain('archived');
+    });
+
     it('adds and replaces matrix setups while preventing duplicate selections', () => {
         setStoredSetups([setupA]);
         createComponent();
@@ -428,6 +439,25 @@ describe('SetupComparison', () => {
         );
     });
 
+    it('adds a catalog setup once and ignores unknown or duplicate selections', () => {
+        createComponent();
+
+        component['addSelectedSetup']('a');
+        component['addSelectedSetup']('a');
+        component['addSelectedSetup']('missing');
+
+        expect(selectedSetupIds()).toEqual(['a']);
+        expect(commonService.setSetupsToCompare).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns empty labels for missing reference data', () => {
+        createComponent();
+
+        expect(component['getGameAbbreviationById']('missing')).toBe('');
+        expect(component['getTrackAbbreviationById']('missing')).toBe('');
+        expect(component['getCarName']('missing')).toBe('');
+    });
+
     it('formats matrix values and missing entries for display', () => {
         createComponent();
 
@@ -438,5 +468,8 @@ describe('SetupComparison', () => {
             '2 (clicks)',
         );
         expect(component['formatMatrixValue'](null)).toBe('-');
+        expect(
+            component['formatMatrixValue'](makeValue('Test', 'Value', Number.POSITIVE_INFINITY)),
+        ).toBe('Infinity');
     });
 });

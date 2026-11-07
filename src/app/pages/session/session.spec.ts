@@ -256,6 +256,26 @@ describe('Session', () => {
         );
     });
 
+    it('uses track fallbacks with a known layout and formats optional session metadata', () => {
+        sessionService.getSessionById.and.returnValue(
+            of(makeSession({ isOnline: true, analysisGeneratedAt: null })),
+        );
+        commonService.getAllTracks.and.returnValue(of([]));
+
+        createComponent();
+        loadSession();
+
+        expect(component['session']()).toEqual(
+            jasmine.objectContaining({
+                trackName: 'Unknown track',
+                trackDisplayName: 'Unknown track (Sprint)',
+                trackCountry: '',
+                sessionModeLabel: 'Online Practice',
+                analysisGeneratedAtLabel: null,
+            }),
+        );
+    });
+
     it('reacts to route changes and loads the new session', () => {
         sessionService.getSessionById.and.callFake((sessionId) =>
             of(makeSession({ id: sessionId })),
@@ -306,6 +326,18 @@ describe('Session', () => {
             'Session visibility updated',
             'success',
         );
+    });
+
+    it('ignores a visibility response for a different session', () => {
+        sessionService.updateSessionVisibility.and.returnValue(
+            of({ id: 'different-session', isPublic: false }),
+        );
+        createComponent();
+        loadSession();
+
+        component['toggleSessionVisibility']();
+
+        expect(component['session']()?.isPublic).toBeTrue();
     });
 
     it('reports a visibility update failure', () => {

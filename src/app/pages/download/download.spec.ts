@@ -195,4 +195,16 @@ describe('Download', () => {
 
         expect(writeText).toHaveBeenCalledOnceWith(checksum);
     });
+
+    it('should ignore installers whose checksum has not been published', async () => {
+        const writeText = jasmine.createSpy('writeText').and.returnValue(Promise.resolve());
+        spyOnProperty(navigator, 'clipboard', 'get').and.returnValue({
+            writeText,
+        } as unknown as Clipboard);
+
+        await copyChecksum(component, getInstallerWithChecksum(component, ''));
+
+        expect(writeText).not.toHaveBeenCalled();
+        expect(component['copiedInstallerId']()).toBeNull();
+    });
 });

@@ -9,6 +9,7 @@ import {
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import type {
     LeaderboardCategoryOption,
+    LeaderboardRequest,
     LeaderboardResponse,
 } from '../../shared/interfaces/Leaderboard';
 import { Leaderboard as LeaderboardService } from '../../shared/services/leaderboard';
@@ -137,6 +138,20 @@ describe('Leaderboards', () => {
         expect(host.querySelectorAll('.selector-header[aria-disabled="true"]')).toHaveSize(3);
     }));
 
+    it('uses inert defaults for incomplete selections and ignores incomplete pagination', fakeAsync(() => {
+        createComponent();
+        (router.navigate as jasmine.Spy).calls.reset();
+
+        expect(component['pageNumber']()).toBe(1);
+        expect(component['selectedCategoryLabel']()).toBe('');
+        expect(component['resultRangeLabel']()).toBe('');
+
+        component['updatePage']({ pageIndex: 2 } as never);
+        component['updateSelectedGame']('unknown-game');
+
+        expect(router.navigate).not.toHaveBeenCalled();
+    }));
+
     it('restores a complete URL selection and renders the requested ranking page', fakeAsync(() => {
         setRouteParams({
             game: 'game-a',
@@ -249,6 +264,81 @@ describe('Leaderboards', () => {
         expect(leaderboardService.getLeaderboard).toHaveBeenCalledOnceWith(
             jasmine.objectContaining({ offset: 50, limit: 50 }),
         );
+    }));
+
+    it('normalizes an invalid page number to the first page', fakeAsync(() => {
+        setRouteParams({
+            game: 'game-a',
+            layout: 'layout-a',
+            class: 'GT3',
+            conditions: 'dry',
+            page: 'not-a-page',
+        });
+
+        createComponent();
+
+        expect(component['pageNumber']()).toBe(1);
+        expect(leaderboardService.getLeaderboard).toHaveBeenCalledWith(
+            jasmine.objectContaining({ offset: 0 }),
+        );
+    }));
+
+    it('validates selector updates and leaves unchanged selections alone', fakeAsync(() => {
+        setRouteParams({
+            game: 'game-a',
+            layout: 'layout-a',
+            class: 'GT3',
+            conditions: 'dry',
+            page: '1',
+        });
+        createComponent();
+        const componentWithNavigation = component as unknown as {
+            navigateWithFilters(queryParams: Record<string, string | number | null>): void;
+        };
+        const navigateWithFilters = spyOn(componentWithNavigation, 'navigateWithFilters');
+
+        component['updateSelectedGame']('game-a');
+        component['updateSelectedLayout']('layout-a');
+        component['updateSelectedCarClass']('GT3');
+        component['updateSelectedConditions']('dry');
+        expect(navigateWithFilters).not.toHaveBeenCalled();
+
+        component['updateSelectedGame']('unknown-game');
+        component['updateSelectedLayout']('unknown-layout');
+        component['updateSelectedCarClass']('unknown-class');
+        component['updateSelectedConditions']('unknown-conditions');
+
+        expect(navigateWithFilters.calls.allArgs()).toEqual([
+            [
+                {
+                    game: null,
+                    layout: null,
+                    class: null,
+                    conditions: null,
+                    page: null,
+                },
+            ],
+            [{ layout: null, class: null, conditions: null, page: null }],
+            [{ class: null, conditions: null, page: null }],
+            [{ conditions: null, page: null }],
+        ]);
+    }));
+
+    it('compares nullable leaderboard requests across every request field', fakeAsync(() => {
+        createComponent();
+        const request: LeaderboardRequest = {
+            gameId: 'game-a',
+            layoutId: 'layout-a',
+            carClass: 'GT3',
+            conditions: 'dry',
+            offset: 0,
+            limit: 50,
+        };
+
+        expect(component['queriesMatch'](null, null)).toBeTrue();
+        expect(component['queriesMatch'](null, request)).toBeFalse();
+        expect(component['queriesMatch'](request, { ...request })).toBeTrue();
+        expect(component['queriesMatch'](request, { ...request, limit: 25 })).toBeFalse();
     }));
 
     it('shows option, ranking and empty-result states', fakeAsync(() => {

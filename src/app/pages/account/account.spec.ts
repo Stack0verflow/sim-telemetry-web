@@ -137,6 +137,20 @@ describe('Account', () => {
         expect(component['mode']()).toBe('profile');
     });
 
+    it('should clear password edits when password editing is cancelled', () => {
+        component['editPassword']();
+        fillValidPasswordForm();
+
+        component['cancelEdit']();
+
+        expect(component['mode']()).toBe('view');
+        expect(component['passwordForm'].getRawValue()).toEqual({
+            currentPassword: '',
+            newPassword: '',
+            passwordConfirmation: '',
+        });
+    });
+
     it('should validate profile fields and reject invalid or unchanged submissions', () => {
         component['editProfile']();
         component['updateProfile']();
@@ -248,6 +262,18 @@ describe('Account', () => {
         form.controls.passwordConfirmation.setValue('Changed1!');
 
         expect(form.valid).toBeTrue();
+    });
+
+    it('should reject invalid and duplicate password submissions', () => {
+        component['editPassword']();
+        component['changePassword']();
+        expect(userService.changePassword).not.toHaveBeenCalled();
+
+        fillValidPasswordForm();
+        component['isSubmitting'].set(true);
+        component['changePassword']();
+
+        expect(userService.changePassword).not.toHaveBeenCalled();
     });
 
     it('should toggle password visibility', () => {
